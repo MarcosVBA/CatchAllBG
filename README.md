@@ -1,4 +1,4 @@
-# Catch All
+# Nexoferas
 
 Jogo de tabuleiro competitivo de captura e combate entre monstros. O protótipo permite jogar uma partida local contra três IAs com estilos diferentes.
 

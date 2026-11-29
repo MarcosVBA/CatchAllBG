@@ -72,6 +72,7 @@ function pontuar(escolha, visao, catalogo, p) {
   const perfil = p.perfil;
   const formas = p.equipe.map(m => catalogo.monstros.get(m.formaId));
   switch (tipo) {
+    case "reacao": return valor === "usar" && visao.duelo.escolhasReveladas?.[1 - visao.duelo.lado]?.efeito != null ? 8 : valor === "passar" ? 0 : -8;
     case "treinador": {
       const carta = catalogo.treinadores.get(valor).cartas[0];
       const preferencias = { agressiva: [5, 55, 4], defensiva: [56, 59, 57], oportunista: [58, 4, 57] };

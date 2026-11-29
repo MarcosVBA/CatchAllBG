@@ -6,7 +6,7 @@ export const BLOQUEIOS_PARCIAIS = new Set([15, 16, 33, 48]);
 export const CURAS = new Set([7, 9, 14, 17, 18, 22, 26, 39, 41, 43, 51, 56, 59, 60, 63, SUPER_CURA, SALVA_VIDAS]);
 export const BASE = new Set([1, 2, 3]);
 export const HABILIDADES_IMPLEMENTADAS = new Set([...ATAQUES, ...BLOQUEIOS, ...CURAS, 3, 4, 13, 16, 19, 20, 57].filter(Number.isInteger));
-export const ITENS_COMBATE = new Map([[2, SUPER_CURA], [3, SALVA_VIDAS]]);
+export const ITENS_COMBATE = new Map([[1, "item:1"], [2, SUPER_CURA], [3, SALVA_VIDAS]]);
 export const CONDICOES_IMPLEMENTADAS = new Set([1, 2, 3, 4, 5, 6, 7]);
 
 export function efetiva(carta, anterior, habilidades) {

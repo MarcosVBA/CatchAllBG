@@ -27,10 +27,10 @@ const cartas = [...catalogo.monstros.values()].map(m => {
     <div class="conteudo"><div class="atributos"><div><small>${iconeCarta("energia")} Energia</small><strong>${m.energia}</strong></div><div><small>${iconeCarta("ofensiva")} Ofensiva</small><strong>${m.ofensiva}</strong></div><div><small>${iconeCarta("defesa")} Defesa</small><strong>${m.defesa}</strong></div></div>
       ${passiva}${inatas}
       ${passos.length ? `<section class="melhorias"><h3 class="titulo-secao">Sequência de melhorias</h3>${melhorias}</section>` : ""}
-      <footer class="rodape"><span class="fraqueza">FRAQUEZA · ${m.fraquezas.map(etiqueta).join(" ")}</span><span class="marca">CATCH ALL</span></footer>
+      <footer class="rodape"><span class="fraqueza">FRAQUEZA · ${m.fraquezas.map(etiqueta).join(" ")}</span><span class="marca">NEXOFERAS</span></footer>
     </div></article></div>`;
 }).join("\n");
-const pagina = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Catch All — cartas de monstro</title><link rel="stylesheet" href="../prototipo/enquadramentos.css"><style>${estilos}
+const pagina = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nexoferas — cartas de monstro</title><link rel="stylesheet" href="../prototipo/enquadramentos.css"><style>${estilos}
   .pagina { max-width: 1500px; margin: auto; }
   .grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; width: 100%; }
   .escala { width: 100%; }

@@ -18,7 +18,6 @@
 .carta-monstro[data-monstro="113"], .carta[data-monstro="113"] { --arte-x: 8%; --arte-y: -28.5%; --arte-zoom: 1.57; }
 .carta-monstro[data-monstro="116"], .carta[data-monstro="116"] { --arte-x: 0%; --arte-y: -12.5%; --arte-zoom: 1.25; }
 .carta-monstro[data-monstro="118"], .carta[data-monstro="118"] { --arte-x: 0%; --arte-y: -7%; --arte-zoom: 1.27; }
-.carta-monstro[data-monstro="121"], .carta[data-monstro="121"] { --arte-x: -5.5%; --arte-y: -5.5%; --arte-zoom: 1.11; }
 .carta-monstro[data-monstro="122"], .carta[data-monstro="122"] { --arte-x: 0%; --arte-y: -7%; --arte-zoom: 1.14; }
 .carta-monstro[data-monstro="123"], .carta[data-monstro="123"] { --arte-x: 0%; --arte-y: -13%; --arte-zoom: 1.26; }
 .carta-monstro[data-monstro="124"], .carta[data-monstro="124"] { --arte-x: 0%; --arte-y: -15.5%; --arte-zoom: 1.31; }
@@ -29,12 +28,9 @@
 .carta-monstro[data-monstro="134"], .carta[data-monstro="134"] { --arte-x: 12%; --arte-y: -16%; --arte-zoom: 1.32; }
 .carta-monstro[data-monstro="135"], .carta[data-monstro="135"] { --arte-x: 0%; --arte-y: 6%; --arte-zoom: 1.12; }
 .carta-monstro[data-monstro="136"], .carta[data-monstro="136"] { --arte-x: 0%; --arte-y: -12.5%; --arte-zoom: 1.25; }
-.carta-monstro[data-monstro="137"], .carta[data-monstro="137"] { --arte-x: 0%; --arte-y: -10.5%; --arte-zoom: 1.21; }
 .carta-monstro[data-monstro="139"], .carta[data-monstro="139"] { --arte-x: 0%; --arte-y: -9.5%; --arte-zoom: 1.19; }
 .carta-monstro[data-monstro="140"], .carta[data-monstro="140"] { --arte-x: -2.5%; --arte-y: -8%; --arte-zoom: 1.16; }
 .carta-monstro[data-monstro="141"], .carta[data-monstro="141"] { --arte-x: 0%; --arte-y: -13%; --arte-zoom: 1.26; }
-.carta-monstro[data-monstro="142"], .carta[data-monstro="142"] { --arte-x: 0%; --arte-y: -11.5%; --arte-zoom: 1.23; }
 .carta-monstro[data-monstro="143"], .carta[data-monstro="143"] { --arte-x: 0%; --arte-y: -5.5%; --arte-zoom: 1.11; }
-.carta-monstro[data-monstro="145"], .carta[data-monstro="145"] { --arte-x: 0%; --arte-y: -12.5%; --arte-zoom: 1.25; }
-.carta-monstro[data-monstro="147"], .carta[data-monstro="147"] { --arte-x: 0%; --arte-y: -12.5%; --arte-zoom: 1.25; }
-.carta-monstro[data-monstro="149"], .carta[data-monstro="149"] { --arte-x: 0%; --arte-y: -11.5%; --arte-zoom: 1.23; }
+.carta-monstro[data-monstro="149"], .carta[data-monstro="149"] { --arte-x: 0%; --arte-y: 4.5%; --arte-zoom: 1.09; }
+.carta-monstro[data-monstro="152"], .carta[data-monstro="152"] { --arte-x: 0%; --arte-y: 17%; --arte-zoom: 1.34; }

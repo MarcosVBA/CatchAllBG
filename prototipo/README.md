@@ -1,6 +1,6 @@
-# Catch All v2 — protótipo
+# Nexoferas v2 — protótipo
 
-Jogue uma partida local contra três rivais. Brasa favorece ataques, Muralha valoriza defesa e cura, e Faísca prioriza efeitos de cartas. Cada IA avalia escolhas legais a partir da própria visão da partida e sorteia com pesos diferentes.
+Jogue uma partida local contra três rivais. Brasa favorece ataques, Muralha valoriza defesa e cura, e Faísca prioriza efeitos de cartas. Nas configurações avançadas da tela inicial, escolha o perfil de cada rival; nomes repetidos recebem números. Cada IA avalia escolhas legais a partir da própria visão da partida e sorteia com pesos diferentes.
 
 ## Jogar
 
@@ -10,7 +10,9 @@ Com Node.js 20 ou superior, execute na raiz do repositório:
 node prototipo/servidor.mjs
 ```
 
-Abra [a mesa de jogo](http://127.0.0.1:4178/prototipo/). A semente é opcional. A mesma semente e as mesmas escolhas humanas reproduzem a partida. O servidor aceita outra porta como primeiro argumento.
+Abra [a mesa de jogo](http://127.0.0.1:4178/prototipo/). A semente, os perfis e os nomes opcionais dos rivais ficam nas configurações avançadas e são guardados na sessão da aba do navegador. A mesma semente, os mesmos perfis e as mesmas escolhas humanas reproduzem a partida. O servidor aceita outra porta como primeiro argumento.
+
+O [catálogo de cartas](http://127.0.0.1:4178/catalogo/) reúne monstros, habilidades, treinadores, itens e condições, com busca, filtros e visualização ampliada.
 
 O jogo mostra automaticamente as artes finais indicadas pela coluna `imagem` dos CSVs, quando os arquivos existem em `imagens/`. Por exemplo, escolha uma candidata do Krakon e copie-a para `imagens/monstros/1.png`. As candidatas numeradas não são exibidas automaticamente. As cartas continuam funcionando sem a imagem. Consulte o [guia de geração](../imagens/README.md).
 
@@ -32,8 +34,8 @@ O pacote inclui apenas artes finais presentes em `imagens/<categoria>/<id>.png`.
 - Depois de uma captura bem-sucedida, as cartas não escolhidas voltam ao fundo da trilha. Um monstro que foge sai da disputa. Se a trilha acabar, é possível escolher outra. Com as três vazias, a fase de captura é encerrada.
 - Pontos de habilidade e de melhoria usam a mesma progressão do catálogo. Evoluções consomem a posição prevista na sequência de melhorias. Um vencedor também distribui a melhoria que recebeu no duelo.
 - Monstros evoluídos mantêm as habilidades inatas e desbloqueadas das formas anteriores. Após uma captura que deixe a equipe com quatro monstros, o jogador escolhe um deles para deixar ir antes de distribuir a melhoria; o recém-capturado também pode ser escolhido.
-- Armadilha, Mapa da trilha e Poção de Força ficam disponíveis na preparação. Armadilha e Mapa iniciam uma captura extra, com um ponto de melhoria ao capturar. A recompensa extra do ciclo é recebida na captura normal. Armadilha exige que pelo menos um monstro fique na equipe após a troca.
-- Super Cura e Salva Vidas ocupam a escolha do turno. A primeira está disponível para monstros feridos. Salva Vidas consome a cópia quando bloqueia um ataque. Jogar um item deixa a mão de habilidades intacta. Gustavo pode rerrolar uma falha de captura e dados de habilidades; no protótipo, a rerrolagem de habilidades é automática em resultados de 1 a 3.
+- Mapa da trilha e Poção de Força ficam disponíveis na preparação. O Mapa inicia uma captura extra, com um ponto de melhoria após a captura; a recompensa extra do ciclo é recebida na captura normal.
+- Itens não gastam a ação do turno, exceto Super Cura: ela ocupa a ação e está disponível para monstros feridos. Escudo Instantâneo pode ser preparado antes da escolha da habilidade; ao receber um ataque nesta rodada, nega o dano do ataque e cura 4 de energia, sendo então consumido. Se não for ativado, permanece no inventário. Após a revelação das habilidades, quem tiver Armadilha Paralisante pode usá-la para ignorar a habilidade rival; a própria habilidade continua em jogo. Gustavo pode rerrolar uma falha de captura e dados de habilidades; no protótipo, a rerrolagem de habilidades é automática em resultados de 1 a 3.
 - Cada ciclo tem dois duelos. No primeiro ciclo, uma vitória de rodada decide o duelo. Nos seguintes, são necessárias duas. Antes de cada rodada, os dois jogadores escolhem em segredo e revelam os monstros juntos. Os dois combatentes de uma rodada com vencedor ficam indisponíveis para o restante do duelo.
 - Um nocaute simultâneo mantém o placar e reabre a escolha. Cada jogador pode manter seu combatente ou escolher outro disponível. No limite de 120 turnos, vence quem tiver a maior proporção de energia. Proporções iguais também reabrem a escolha.
 - Se um time ficar sem combatente para a próxima rodada, perde o duelo. Se ambos esgotarem as equipes, o maior d6 decide, com nova rolagem em caso de dados iguais.

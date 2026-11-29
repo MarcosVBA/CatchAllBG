@@ -80,7 +80,7 @@ test('habilidades incluem inatas, melhorias e herança anterior à evolução', 
   const e = criarEditor();
   e.contexto.texto = monstros; e.contexto.cartas = habilidades;
   e.executar('carregarMonstros(texto, null); carregarHabilidades(cartas)');
-  assert.deepEqual(Array.from(e.executar('habilidadesDo(estado.monstros.linhas.find(m => m.id_monstro === "4"))').entries(), par => Array.from(par)), [['15', 'Herdada'], ['63', 'Herdada'], ['39', 'Inata']]);
+  assert.deepEqual(Array.from(e.executar('habilidadesDo(estado.monstros.linhas.find(m => m.id_monstro === "4"))').entries(), par => Array.from(par)), [['15', 'Herdada'], ['63', 'Herdada']]);
   const links = e.get('habilidades').children;
   assert.ok(links.length > 0);
   const m = e.executar('estado.monstros.linhas.find(m => m.id_monstro === "4")');
@@ -90,7 +90,7 @@ test('habilidades incluem inatas, melhorias e herança anterior à evolução', 
   const nomes = bolha.children[3].children.map(link => link.textContent);
   assert.ok(nomes.some(nome => nome.startsWith('Owlzin')));
   assert.ok(nomes.some(nome => nome.startsWith('Owlsel')));
-  assert.ok(nomes.some(nome => nome.startsWith('Borbulião')));
+  assert.ok(!nomes.some(nome => nome.startsWith('Borbulião')));
   bolha.children[3].children.find(link => link.textContent.startsWith('Owlsel')).click();
   assert.match(e.get('titulo').textContent, /Owlsel/);
 });

@@ -9,6 +9,23 @@ import { criarRodada } from "../../motor/regras/rodada.mjs";
 
 const catalogo = await carregarCatalogo();
 
+test("perfis escolhidos controlam os rivais e nomes repetidos recebem números", () => {
+  const perfisBots = ["oportunista", "defensiva", "oportunista"];
+  const partida = criarPartida({ catalogo, rng: gerador(42), perfisBots });
+  assert.deepEqual(partida.observar().participantes.map(p => [p.nome, p.perfil]), [
+    ["Você", "humano"], ["Faísca 1", "oportunista"], ["Muralha", "defensiva"], ["Faísca 2", "oportunista"],
+  ]);
+  const padrao = criarPartida({ catalogo, rng: gerador(42) });
+  assert.deepEqual(padrao.observar().participantes.map(p => p.nome), ["Você", "Brasa", "Muralha", "Faísca"]);
+  assert.throws(() => criarPartida({ catalogo, rng: gerador(42), perfisBots: ["agressiva", "inválida", "defensiva"] }), RangeError);
+});
+
+test("nomes personalizados são preservados e nomes vazios usam o perfil", () => {
+  const partida = criarPartida({ catalogo, rng: gerador(42), perfisBots: ["oportunista", "oportunista", "oportunista"], nomesBots: ["  Luna  ", "", "  "] });
+  assert.deepEqual(partida.observar().participantes.map(p => p.nome), ["Você", "Luna", "Faísca 1", "Faísca 2"]);
+  assert.throws(() => criarPartida({ catalogo, rng: gerador(42), nomesBots: ["x".repeat(25), "", ""] }), RangeError);
+});
+
 function executar(semente) {
   const partida = criarPartida({ catalogo, rng: gerador(semente) });
   const ia = gerador(932 + semente);
@@ -212,7 +229,47 @@ function rodadaComItens(itens) {
   ] });
 }
 
-test("Super Cura recupera energia e consome uma cópia sem gastar carta da mão", () => {
+test("Armadilha é decidida após a revelação e cancela apenas a habilidade rival", () => {
+  const rodada = rodadaComItens([1]);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 1);
+  const revelacao = rodada.escolherCarta(1, 1);
+  assert.ok(revelacao.some(e => e.tipo === "cartas-reveladas"));
+  assert.equal(rodada.observar(0).fase, "reacao");
+  assert.deepEqual(rodada.observar(0).escolhasReveladas.map(e => e.carta), [1, 1]);
+  const antes = rodada.observar(0).jogadores.map(p => p.energia);
+  const eventos = rodada.responderArmadilha(0, true);
+  assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 1));
+  assert.ok(eventos.some(e => e.tipo === "acao-cancelada" && e.jogador === 1 && e.motivo === "Armadilha"));
+  assert.equal(rodada.observar(0).jogadores[0].energia, antes[0]);
+  assert.ok(rodada.observar(0).jogadores[1].energia < antes[1]);
+  assert.equal(rodada.observar(0).armadilhaDisponivel, false);
+  assert.ok(!rodada.observar(0).mao.includes(1));
+});
+
+test("Armadilha pode ser guardada e ambos os jogadores podem cancelar habilidades", () => {
+  const rodada = criarRodada({ catalogo, d6: () => 4, combatentes: [
+    { monstroId: 5, treinadorId: 1, itens: [1] },
+    { monstroId: 1, treinadorId: 2, itens: [1] },
+  ] });
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 1);
+  rodada.escolherCarta(1, 1);
+  rodada.responderArmadilha(0, false);
+  const eventos = rodada.responderArmadilha(1, false);
+  assert.ok(!eventos.some(e => e.tipo === "item-consumido"));
+  assert.equal(rodada.observar(0).armadilhaDisponivel, true);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 2);
+  rodada.escolherCarta(1, 2);
+  rodada.responderArmadilha(0, true);
+  const resposta = rodada.responderArmadilha(1, true);
+  assert.equal(resposta.filter(e => e.tipo === "acao-cancelada" && e.motivo === "Armadilha").length, 2);
+  assert.equal(rodada.observar(0).armadilhaDisponivel, false);
+  assert.equal(rodada.observar(1).armadilhaDisponivel, false);
+});
+
+test("Super Cura ocupa a ação, recupera energia e não remove uma habilidade da mão", () => {
   const rodada = rodadaComItens([2, 2]);
   rodada.iniciarTurno();
   assert.throws(() => rodada.escolherItem(0, 2), /não pode ser usado/);
@@ -222,14 +279,35 @@ test("Super Cura recupera energia e consome uma cópia sem gastar carta da mão"
   const mao = rodada.observar(0).mao;
   assert.deepEqual(rodada.escolherItem(0, 2), []);
   assert.equal(rodada.observar(1).itemRevelado, null);
+  assert.equal(rodada.observar(0).podeEscolher, false);
+  assert.throws(() => rodada.escolherCarta(0, 2), /não pode escolher/);
   const eventos = rodada.escolherCarta(1, 2);
   assert.equal(eventos.find(e => e.tipo === "item-consumido").itemId, 2);
   const { energia, energiaMaxima } = rodada.observar(0).jogadores[0];
   assert.equal(energia, energiaMaxima);
   assert.deepEqual(rodada.observar(0).mao, mao);
+  assert.ok(eventos.some(e => e.tipo === "cartas-reveladas"));
 });
 
-test("Salva Vidas mantém a cópia sem ataque e bloqueia, cura e consome ao ser atacado", () => {
+test("Armadilha não cancela Super Cura, que é um item e não uma habilidade", () => {
+  const rodada = criarRodada({ catalogo, d6: () => 4, combatentes: [
+    { monstroId: 5, treinadorId: 1, itens: [2] },
+    { monstroId: 1, treinadorId: 2, itens: [1] },
+  ] });
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 1);
+  rodada.escolherCarta(1, 1);
+  assert.equal(rodada.observar(1).fase, "reacao");
+  rodada.responderArmadilha(1, false);
+  rodada.iniciarTurno();
+  rodada.escolherItem(0, 2);
+  const eventos = rodada.escolherCarta(1, 2);
+  assert.notEqual(rodada.observar(1).fase, "reacao");
+  assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 2));
+  assert.equal(rodada.observar(1).armadilhaDisponivel, true);
+});
+
+test("Salva Vidas mantém a cópia sem ataque e nega dano, cura e consome ao ser atacado", () => {
   const rodada = rodadaComItens([3]);
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 3);
@@ -237,13 +315,15 @@ test("Salva Vidas mantém a cópia sem ataque e bloqueia, cura e consome ao ser 
   const ferido = rodada.observar(0).jogadores[0].energia;
   rodada.iniciarTurno();
   rodada.escolherItem(0, 3);
+  assert.equal(rodada.observar(0).podeEscolher, true);
+  rodada.escolherCarta(0, 2);
   const semAtaque = rodada.escolherCarta(1, 2);
   assert.equal(semAtaque.some(e => e.tipo === "item-consumido"), false);
   rodada.iniciarTurno();
-  assert.deepEqual(rodada.observar(0).itens, [3]);
-  rodada.escolherItem(0, 3);
+  assert.deepEqual(rodada.observar(0).itens, []);
+  rodada.escolherCarta(0, 1);
   const bloqueou = rodada.escolherCarta(1, 5);
-  assert.ok(bloqueou.some(e => e.tipo === "bloqueio" && e.itemId === 3));
+  assert.ok(bloqueou.some(e => e.tipo === "dano-negado" && e.itemId === 3));
   assert.ok(bloqueou.some(e => e.tipo === "item-consumido" && e.itemId === 3));
   const { energia, energiaMaxima } = rodada.observar(0).jogadores[0];
   assert.equal(energia, Math.min(energiaMaxima, ferido + 4));

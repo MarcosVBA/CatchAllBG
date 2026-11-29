@@ -1,4 +1,4 @@
-# Simulações de Catch All v2
+# Simulações de Nexoferas v2
 
 A simulação usa o [motor de combate](../motor/README.md) e as [cartas ativas](../cartas/) para estimar a duração dos duelos e comparar confrontos.
 

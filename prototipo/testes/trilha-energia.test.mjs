@@ -8,7 +8,8 @@ test("trilha mostra todas as casas e os dois marcadores na mesma posição", () 
     { nome: "Rival", energia: 12, maxima: 35, seu: false },
   ]);
   assert.equal((trilha.match(/class="energia-casa(?: energia-ko)?"/g) ?? []).length, 36);
-  assert.match(trilha, /&lt;Azul&gt;: <b>12 \/ 30<\/b>/);
+  assert.match(trilha, /&lt;Azul&gt;: 12 de 30 de energia/);
+  assert.doesNotMatch(trilha, /energia-legenda|35 → K\.O\./);
   assert.match(trilha, /energia-numero">12<\/span><span class="energia-marcadores"><span class="energia-cubo energia-cubo-azul"[^>]*><\/span><span class="energia-cubo energia-cubo-vermelho"/);
   assert.match(trilha, /energia-numero">K\.O\.<\/span>/);
 });

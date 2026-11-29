@@ -101,7 +101,7 @@ function bonusDaCarta(p, q, skill, rival, ambosAtacam, contexto) {
     case 46: return p.condicoes.has(5) ? 4 : 0;
     case 47: return q.monstro.tipos.length > 1 ? 3 : 1;
     case 50: return p.mao.size === 0 ? 3 : 0;
-    case 52: return CURAS.has(rival.efeito) ? 3 : 0;
+    case 52: return rival.carta !== null && CURAS.has(rival.efeito) ? 3 : 0;
     case 53: return q.monstro.defesa >= 4 ? 2 : 0;
     case 55: return ambosAtacam ? 1 : -1;
     default: return 0;
@@ -194,6 +194,16 @@ function consumirItem(jogador, id, contexto) {
   contexto.emitir("item-consumido", { jogador: jogador.id, itemId: id });
 }
 
+export function usarItemCombate(jogador, id, contexto) {
+  if (id === 2) {
+    consumirItem(jogador, id, contexto);
+    recuperar(jogador, jogador.monstro.energia - jogador.energia, contexto, false);
+  } else if (id === 3) {
+    jogador.salvaVidas = true;
+    contexto.emitir("efeito-ativado", { jogador: jogador.id, efeito: `${contexto.itens.get(3).nome} preparado` });
+  }
+}
+
 function efeitoDeBloqueio(p, q, skill, rival, contexto, pendentes) {
   if (skill === SALVA_VIDAS) consumirItem(p, 3, contexto);
   if (skill !== SALVA_VIDAS && consumirCondicao(p, 7, contexto)) {
@@ -234,7 +244,7 @@ function habilidadeDeCura(p, q, skill, contexto) {
   if (skill === 41) return 5;
   if (skill === 59) return 4;
   if (skill !== 14 && skill !== 39) return 0;
-  const motivo = skill === 14 ? "Curar I" : "Maré Restauradora";
+  const motivo = contexto.habilidades.get(skill).nome;
   let dado = contexto.rolar(p, motivo);
   if ((p.treinador.sorte || p.monstro.passiva === "Rerrolar cura") && contexto.querRerrolar(p, motivo, dado)) {
     dado = contexto.rolar(p, motivo, true);
@@ -252,6 +262,10 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
   for (const i of ordem) {
     const rival = 1 - i;
     golpes[i] = ataque(jogadores[i], jogadores[rival], escolhas[i], escolhas[rival], ambosAtacam, ataquesAnteriores[rival], contexto);
+    if (jogadores[rival].salvaVidas && ATAQUES.has(efeitos[i])) {
+      golpes[i].total = 0;
+      golpes[i].calculado = 0;
+    }
     if (rapido[i] && !rapido[rival] && golpes[i].total >= jogadores[rival].energia) {
       cancelado = rival;
       contexto.emitir("acao-cancelada", { jogador: rival, motivo: "Ataque Rápido" });
@@ -268,6 +282,12 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
     const q = jogadores[1 - i];
     const skill = efeitos[i];
     const rival = efeitos[1 - i];
+    if (p.salvaVidas && ATAQUES.has(rival) && 1 - i !== cancelado) {
+      p.salvaVidas = false;
+      consumirItem(p, 3, contexto);
+      contexto.emitir("dano-negado", { jogador: i, itemId: 3 });
+      curasDeItens[i] += 4;
+    }
     const bloqueou = BLOQUEIOS.has(skill) && ATAQUES.has(rival) && 1 - i !== cancelado;
     if (bloqueou) {
       contexto.emitir("bloqueio", { jogador: i, carta: escolhas[i].carta, itemId: escolhas[i].itemId, parcial: BLOQUEIOS_PARCIAIS.has(skill) });

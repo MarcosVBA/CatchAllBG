@@ -23,6 +23,6 @@ export function renderizarTrilhaEnergia(combatentes) {
       .map(c => `<span class="energia-cubo ${c.seu ? "energia-cubo-azul" : "energia-cubo-vermelho"}" aria-hidden="true"></span>`).join("");
     return `<span class="energia-casa${valor === 0 ? " energia-ko" : ""}" data-energia="${valor}" style="grid-column:${coluna + 1};grid-row:${linha}"><span class="energia-numero">${valor === 0 ? "K.O." : valor}</span><span class="energia-marcadores">${marcadores}</span></span>`;
   }).join("");
-  const legenda = combatentes.map(c => `<span class="energia-legenda-item"><span class="energia-cubo ${c.seu ? "energia-cubo-azul" : "energia-cubo-vermelho"}" aria-hidden="true"></span><span>${c.seu ? "Você" : "Rival"} · ${escapar(c.nome)}: <b>${c.energia} / ${c.maxima}</b></span></span>`).join("");
-  return `<section class="trilha-energia" aria-label="Trilha de energia"><div class="energia-cabecalho"><b>Energia</b><span>35 → K.O.</span></div><div class="energia-legenda">${legenda}</div><div class="energia-casas" aria-hidden="true">${casas}</div></section>`;
+  const resumo = combatentes.map(c => `${c.seu ? "Você" : "Rival"} · ${escapar(c.nome)}: ${c.energia} de ${c.maxima} de energia.`).join(" ");
+  return `<section class="trilha-energia" aria-label="Trilha de energia"><div class="energia-cabecalho"><b>Energia</b></div><span class="sr">${resumo}</span><div class="energia-casas" aria-hidden="true">${casas}</div></section>`;
 }

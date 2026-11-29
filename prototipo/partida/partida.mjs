@@ -2,14 +2,25 @@ import { prepararMonstro } from "../../motor/regras/cartas.mjs";
 import { amostrar } from "../../simulacao/sorteio.mjs";
 import { criarDuelo } from "./duelo.mjs";
 
-const NOMES = ["Você", "Brasa", "Muralha", "Faísca"];
-const PERFIS = ["humano", "agressiva", "defensiva", "oportunista"];
+const NOMES_POR_PERFIL = { agressiva: "Brasa", defensiva: "Muralha", oportunista: "Faísca" };
+const PERFIS_PADRAO = ["agressiva", "defensiva", "oportunista"];
+const PERFIS_VALIDOS = new Set(PERFIS_PADRAO);
 const TRILHAS = ["Montanha", "Floresta", "Riacho"];
 const opcao = (tipo, valor) => ({ id: `${tipo}:${valor}`, tipo, valor });
 
-export function criarPartida({ catalogo, rng }) {
-  const jogadores = NOMES.map((nome, id) => ({ id, nome, perfil: PERFIS[id],
-    treinadorId: null, equipe: [], itens: [], trofeus: 0 }));
+export function criarPartida({ catalogo, rng, perfisBots = PERFIS_PADRAO, nomesBots = ["", "", ""] }) {
+  if (!Array.isArray(perfisBots) || perfisBots.length !== 3 || perfisBots.some(perfil => !PERFIS_VALIDOS.has(perfil))) {
+    throw new RangeError("Escolha um perfil válido para cada um dos três bots.");
+  }
+  if (!Array.isArray(nomesBots) || nomesBots.length !== 3 || nomesBots.some(nome => typeof nome !== "string" || nome.trim().length > 24)) {
+    throw new RangeError("Os nomes dos rivais devem ter no máximo 24 caracteres.");
+  }
+  const jogadores = [{ id: 0, nome: "Você", perfil: "humano" }, ...perfisBots.map((perfil, indice) => {
+    const repetidos = perfisBots.filter((p, i) => p === perfil && !nomesBots[i].trim()).length;
+    const numero = perfisBots.slice(0, indice + 1).filter((p, i) => p === perfil && !nomesBots[i].trim()).length;
+    const nome = nomesBots[indice].trim() || `${NOMES_POR_PERFIL[perfil]}${repetidos > 1 ? ` ${numero}` : ""}`;
+    return { id: indice + 1, nome, perfil };
+  })].map(jogador => ({ ...jogador, treinadorId: null, equipe: [], itens: [], trofeus: 0 }));
   const capturaveis = [...catalogo.monstros.values()].filter(m => m.papel === "capturavel");
   const montes = new Map(TRILHAS.map(trilha => {
     const ids = capturaveis.filter(m => m.trilha === trilha).map(m => m.id);
@@ -247,8 +258,7 @@ export function criarPartida({ catalogo, rng }) {
         const podeCapturar = [...montes.values()].some(monte => monte.length);
         return [
           opcao("continuar", "ciclo"),
-          ...[...new Set(jogador.itens)].filter(id => id === 5 || podeCapturar
-            && (id === 4 || id === 1 && jogador.equipe.length > 1)).map(id => opcao("preparacao", id)),
+          ...[...new Set(jogador.itens)].filter(id => id === 5 || podeCapturar && id === 4).map(id => opcao("preparacao", id)),
         ];
       }
       case "alvo-item": return jogador.equipe.map(m => opcao("alvo-item", m.chave));
@@ -259,6 +269,7 @@ export function criarPartida({ catalogo, rng }) {
       }
       case "combate": {
         const visao = duelo.observar(vez);
+        if (visao.fase === "reacao") return [opcao("reacao", "usar"), opcao("reacao", "passar")];
         return [...visao.mao.map(id => opcao("carta", id)), ...visao.itens.map(id => opcao("item", id))];
       }
       default: throw new Error(`Fase desconhecida: ${fase}.`);
@@ -338,15 +349,8 @@ export function criarPartida({ catalogo, rng }) {
         const itemId = itemPendente;
         itemPendente = null;
         emitir({ tipo: "item-consumido", jogador: id, itemId });
-        if (itemId === 1) {
-          const trocado = alvo();
-          jogador.equipe.splice(jogador.equipe.indexOf(trocado), 1);
-          emitir({ tipo: "monstro-removido", jogador: id, monstroId: trocado.monstroId });
-          mostrarTrilhas("armadilha");
-        } else {
-          distribuirPontos(jogador, alvo(), 2, "poção");
-          fase = "poscaptura";
-        }
+        distribuirPontos(jogador, alvo(), 2, "poção");
+        fase = "poscaptura";
         break;
       }
       case "desafio": {
@@ -364,6 +368,7 @@ export function criarPartida({ catalogo, rng }) {
       case "combatente":
       case "carta":
       case "item":
+      case "reacao":
         duelo.jogar(id, tipo, valor);
         atualizarDuelo();
         break;

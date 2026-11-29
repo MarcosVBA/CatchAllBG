@@ -80,7 +80,7 @@ export function montarPrompt(modelo, carta, orientacoes = {}, { versao = 1, refe
   const campos = {
     monstros: [["descricao_monstro", "Aparência e comportamento"], ["cena_monstro", "Cena"], ["tipo", "Elemento"], ["trilha", "Ambiente"]],
     treinadores: [["descricao_treinador", "Descrição do personagem"]],
-    habilidades: [["efeito", "Efeito da habilidade"]],
+    habilidades: [["efeito", "Regras para compreender a habilidade (não desenhe números, dados, cartas ou texto)"]],
     itens: [["efeito", "Função do item"]],
     condicoes: [["descricao_condicao", "Efeito da condição"]],
   };
@@ -91,6 +91,10 @@ export function montarPrompt(modelo, carta, orientacoes = {}, { versao = 1, refe
       ? ["Aproxime a câmera da ação e mantenha os traços distintivos visíveis.", carta.dados.enquadramento_monstro].filter(Boolean).join(" ")
       : "Mostre a criatura de corpo inteiro em três quartos. Deixe espaço em volta da silhueta e mantenha visível o que sustenta a pose ou o movimento.";
     dados.push(`Enquadramento: ${enquadramento}`);
+  } else if (carta.categoria === "habilidades") {
+    dados.push(versao === 2
+      ? "Enquadramento B: outra posição de câmera para a mesma cena especificada abaixo; mantenha o sujeito, a ação e seu resultado visual na metade superior."
+      : "Enquadramento A: vista clara da cena especificada abaixo, com sujeito, ação e resultado visual na metade superior; preserve a leitura em tamanho pequeno.");
   } else {
     dados.push(versao === 2
       ? "Enquadramento: aproxime a vista do gesto, do efeito ou do detalhe que dá identidade ao assunto. Preserve as marcas e cores especificadas."

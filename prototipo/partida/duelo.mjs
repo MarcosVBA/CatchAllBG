@@ -66,7 +66,7 @@ export function criarDuelo({ catalogo, participantes, vitoriasNecessarias, rng, 
       publicar(rodada.iniciarTurno());
       visao = rodada.observar(0);
     }
-    if (visao.fase === "escolha") return;
+    if (visao.fase === "escolha" || visao.fase === "reacao") return;
 
     let ganhador = visao.resultado?.vencedor ?? null;
     if (!visao.resultado) {
@@ -111,8 +111,9 @@ export function criarDuelo({ catalogo, participantes, vitoriasNecessarias, rng, 
       if (escolhas.includes(null)) return;
       prepararRodada();
     } else {
-      if (tipo !== "item" && tipo !== "carta") throw new Error("Escolha uma carta ou item.");
-      publicar(tipo === "item" ? rodada.escolherItem(lado, id) : rodada.escolherCarta(lado, id));
+      if (!["item", "carta", "reacao"].includes(tipo)) throw new Error("Escolha uma carta ou item.");
+      publicar(tipo === "reacao" ? rodada.responderArmadilha(lado, id === "usar")
+        : tipo === "item" ? rodada.escolherItem(lado, id) : rodada.escolherCarta(lado, id));
     }
     avancar();
   }

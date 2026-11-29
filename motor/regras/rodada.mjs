@@ -1,6 +1,6 @@
 import { BASE, ITENS_COMBATE, efetiva, prepararMonstro } from "./cartas.mjs";
 import {
-  consumirCondicao, efeitoDaRenovacao, encerrarEfeitos, iniciarCondicoes, resolverAcoes,
+  consumirCondicao, efeitoDaRenovacao, encerrarEfeitos, iniciarCondicoes, resolverAcoes, usarItemCombate,
 } from "./efeitos.mjs";
 
 function combatente(catalogo, escolha, id) {
@@ -14,7 +14,7 @@ function combatente(catalogo, escolha, id) {
   }
   return {
     id, monstro, treinador, baralho, mao: new Set(baralho), energia: monstro.energia, itens,
-    usos: new Set(), condicoes: new Map(), anterior: null, foco: 0, protecao: 0,
+    usos: new Set(), condicoes: new Map(), anterior: null, foco: 0, protecao: 0, salvaVidas: false,
   };
 }
 
@@ -36,11 +36,14 @@ export function criarRodada({
   let primeiro = null;
   let ataquesAnteriores = [false, false];
   let eventos = [];
+  let reacoes = [];
+  let armadilhas = [];
 
   const contexto = {
     get turno() { return turno; },
     get bonusOfensiva() { return bonusOfensiva; },
     habilidades: catalogo.habilidades,
+    itens: catalogo.itens,
     pisoDano,
     emitir(tipo, dados = {}) { eventos.push({ tipo, turno, ...dados }); },
     rolar(p, motivo, repetida = false) {
@@ -90,12 +93,14 @@ export function criarRodada({
   }
 
   function podeEscolher(id) {
+    if (fase === "reacao") return reacoes[0] === id;
     return fase === "escolha" && !escolhas[id] && (primeiro === null || id === primeiro || Boolean(escolhas[primeiro]));
   }
 
   function itensDisponiveis(jogador) {
-    return [...jogador.itens].filter(([id, quantidade]) => quantidade > 0
-      && (id !== 2 || jogador.energia < jogador.monstro.energia)).map(([id]) => id);
+    return [...jogador.itens].filter(([id, quantidade]) => quantidade > 0 && id !== 1
+      && (id !== 2 || jogador.energia < jogador.monstro.energia)
+      && (id !== 3 || !jogador.salvaVidas)).map(([id]) => id);
   }
 
   function observar(id) {
@@ -104,7 +109,10 @@ export function criarRodada({
       id: p.id, monstroId: p.monstro.id, treinadorId: p.treinador.id,
       energia: Math.max(0, p.energia), energiaMaxima: p.monstro.energia,
       ofensiva: p.monstro.ofensiva + bonusOfensiva,
+      bonusOfensivaRodada: bonusOfensiva, bonusProximoAtaque: p.foco,
+      bonusAtaqueTotal: bonusOfensiva + p.foco,
       condicoes: [...p.condicoes.keys()], anterior: p.anterior, tamanhoMao: p.mao.size,
+      salvaVidasPreparado: p.salvaVidas,
     }));
     const visao = {
       fase, turno, renovacoes, bonusOfensiva, jogadores: visiveis, podeEscolher: podeEscolher(id),
@@ -113,9 +121,11 @@ export function criarRodada({
       itemRevelado: fase === "escolha" && primeiro === 1 - id ? escolhas[primeiro]?.itemId ?? null : null,
       efeitoRevelado: fase === "escolha" && primeiro === 1 - id ? escolhas[primeiro]?.efeito ?? null : null,
       resultado: resultado && { ...resultado },
+      escolhasReveladas: fase === "reacao" ? escolhas.map(escolha => ({ ...escolha })) : null,
     };
     visao.mao = [...jogadores[id].mao].sort((a, b) => a - b);
     visao.itens = itensDisponiveis(jogadores[id]);
+    visao.armadilhaDisponivel = (jogadores[id].itens.get(1) ?? 0) > 0;
     return visao;
   }
 
@@ -129,6 +139,20 @@ export function criarRodada({
     if (escolhas.some(escolha => escolha === null)) return eventos;
 
     contexto.emitir("cartas-reveladas", { escolhas: escolhas.map(escolha => ({ ...escolha })) });
+    reacoes = jogadores.filter(p => (p.itens.get(1) ?? 0) > 0 && escolhas[1 - p.id].carta !== null).map(p => p.id);
+    armadilhas = [];
+    if (reacoes.length) {
+      fase = "reacao";
+      return eventos;
+    }
+    return resolverTurno();
+  }
+
+  function resolverTurno() {
+    for (const id of armadilhas) {
+      escolhas[1 - id].efeito = null;
+      contexto.emitir("acao-cancelada", { jogador: 1 - id, motivo: "Armadilha", responsavel: id });
+    }
     for (const [i, p] of jogadores.entries()) {
       p.mao.delete(escolhas[i].carta);
       p.anterior = escolhas[i].carta;
@@ -158,15 +182,33 @@ export function criarRodada({
 
   function escolherCarta(id, carta) {
     const jogador = validarEscolha(id);
+    if (fase !== "escolha") throw new Error(`Escolha se deseja usar ${catalogo.itens.get(1).nome}.`);
     if (!jogador.mao.has(carta)) throw new Error(`A carta ${carta} não está na mão do jogador.`);
     return registrarEscolha(id, { carta, efeito: efetiva(carta, jogador.anterior, catalogo.habilidades) });
   }
 
   function escolherItem(id, itemId) {
     const jogador = validarEscolha(id);
+    if (fase !== "escolha") throw new Error(`Escolha se deseja usar ${catalogo.itens.get(1).nome}.`);
     if (!itensDisponiveis(jogador).includes(itemId)) throw new Error("O item não pode ser usado agora.");
-    return registrarEscolha(id, { carta: null, itemId, efeito: ITENS_COMBATE.get(itemId) });
+    if (itemId === 2) return registrarEscolha(id, { carta: null, itemId, efeito: ITENS_COMBATE.get(itemId) });
+    eventos = [];
+    usarItemCombate(jogador, itemId, contexto);
+    return eventos;
   }
 
-  return { iniciarTurno, observar, escolherCarta, escolherItem };
+  function responderArmadilha(id, usar) {
+    validarEscolha(id);
+    if (fase !== "reacao" || typeof usar !== "boolean") throw new Error(`Não há decisão de ${catalogo.itens.get(1).nome} disponível.`);
+    eventos = [];
+    if (usar) {
+      jogadores[id].itens.set(1, jogadores[id].itens.get(1) - 1);
+      armadilhas.push(id);
+      contexto.emitir("item-consumido", { jogador: id, itemId: 1 });
+    }
+    reacoes.shift();
+    return reacoes.length ? eventos : resolverTurno();
+  }
+
+  return { iniciarTurno, observar, escolherCarta, escolherItem, responderArmadilha };
 }

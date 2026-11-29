@@ -44,10 +44,11 @@ export function descrever(evento, visao, catalogo) {
     case "dano": return `${p} perdeu ${evento.valor} de energia.`;
     case "cura": return `${p} recuperou ${evento.valor} de energia.`;
     case "bloqueio": return `${p} bloqueou ${evento.parcial ? "parte do ataque" : "o ataque"}.`;
+    case "dano-negado": return `${p} negou o dano do ataque com ${catalogo.itens.get(3).nome}.`;
     case "condicao-aplicada": return `${catalogo.condicoes.get(evento.condicao).nome} foi aplicada em ${p}.`;
     case "condicao-removida": return `${catalogo.condicoes.get(evento.condicao).nome} saiu de ${p}.`;
     case "efeito-ativado": return `${p} ativou ${evento.efeito}.`;
-    case "acao-cancelada": return `Ataque Rápido cancelou a ação de ${p}.`;
+    case "acao-cancelada": return `${evento.motivo === "Armadilha" ? catalogo.itens.get(1).nome : "Ataque Rápido"} cancelou a ação de ${p}.`;
     case "maos-renovadas": return `As duas mãos foram renovadas. Ambos têm +${evento.bonusOfensiva} de ofensiva nesta rodada.`;
     case "rodada-vencida": return `${p} venceu a rodada (${evento.placar.join(" × ")}).`;
     case "repetir-rodada": return evento.motivo === "energia-igual"

@@ -8,7 +8,8 @@ if [[ -e "$destino" ]] && [[ -n "$(ls -A -- "$destino")" ]]; then
 fi
 
 mkdir -p -- "$destino"/{prototipo,motor/catalogo,motor/regras,simulacao,cartas}
-cp -R -- prototipo/{index.html,estilo.css,enquadramentos.css,interface,partida} "$destino/prototipo/"
+cp -R -- catalogo "$destino/catalogo"
+cp -R -- prototipo/{index.html,estilo.css,enquadramentos.css,logo-nexoferas.png,interface,partida} "$destino/prototipo/"
 cp -R -- prototipo/trilhas "$destino/prototipo/"
 cp -- motor/catalogo/{index,csv}.mjs "$destino/motor/catalogo/"
 cp -- motor/regras/{cartas,efeitos,rodada}.mjs "$destino/motor/regras/"
@@ -29,7 +30,7 @@ cat > "$destino/index.html" <<'EOF'
 <head>
   <meta charset="utf-8">
   <meta http-equiv="refresh" content="0; url=./prototipo/">
-  <title>Catch All</title>
+  <title>Nexoferas</title>
 </head>
 <body>
   <a href="./prototipo/">Abrir a mesa de jogo</a>

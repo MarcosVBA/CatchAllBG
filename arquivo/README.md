@@ -1,4 +1,4 @@
-# Arquivo de Catch All
+# Arquivo de Nexoferas
 
 - [Regras originais](regras/catch_all.md), recuperadas do commit `518e3c2daeab3747ca51135cd5ffe8c769d38f57` do repositório de Anotações.
 - [Regras da versão 1](regras/catch_all_v1.md).

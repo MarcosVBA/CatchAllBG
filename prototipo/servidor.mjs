@@ -9,7 +9,8 @@ if (!Number.isInteger(porta) || porta < 0 || porta > 65535) throw new RangeError
 const raiz = new URL("../", import.meta.url);
 const prototipo = "/prototipo/";
 const publicos = [
-  /^\/prototipo\/(index\.html|estilo\.css|enquadramentos\.css|(?:interface|partida)\/[a-z-]+\.mjs)$/,
+  /^\/catalogo\/(?:index\.html|catalogo\.css|catalogo\.mjs)$/,
+  /^\/prototipo\/(index\.html|estilo\.css|enquadramentos\.css|logo-nexoferas\.png|(?:interface|partida)\/[a-z-]+\.mjs)$/,
   /^\/editor\/(?:enquadramento|galeria-enquadramento)\.(?:html|mjs)$/,
   /^\/cartas\/todas-monstros\.html$/,
   /^\/prototipo\/trilhas\/(?:montanha|floresta|riacho)\.png$/,
@@ -87,6 +88,7 @@ const servidor = createServer(async (pedido, resposta) => {
       return;
     }
     if (pathname === prototipo) pathname += "index.html";
+    if (pathname === "/catalogo" || pathname === "/catalogo/") pathname = "/catalogo/index.html";
     if (!publicos.some(roteiro => roteiro.test(pathname))) {
       resposta.writeHead(404).end("Arquivo não encontrado.");
       return;
@@ -100,5 +102,5 @@ const servidor = createServer(async (pedido, resposta) => {
   }
 });
 servidor.listen(porta, "127.0.0.1", function () {
-  console.log(`Catch All: http://127.0.0.1:${this.address().port}${prototipo}`);
+  console.log(`Nexoferas: http://127.0.0.1:${this.address().port}${prototipo}`);
 });

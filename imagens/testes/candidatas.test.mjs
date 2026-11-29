@@ -61,6 +61,28 @@ test("prioriza traços visuais e mantém orientações individuais dos treinador
   assert.match(montarPrompt(modelo, cartas.find(c => c.categoria === "treinadores" && c.id === 3), orientacoes), /moreno.*cabelo crespo/);
 });
 
+test("cada habilidade tem cena própria e as duas candidatas preservam a mesma ação", async () => {
+  const cartas = await carregarCartas();
+  const orientacoes = JSON.parse(await readFile(new URL("../orientacoes.json", import.meta.url), "utf8"));
+  const modelo = await readFile(new URL("../prompt.txt", import.meta.url), "utf8");
+  const habilidades = cartas.filter(carta => carta.categoria === "habilidades");
+  assert.equal(Object.keys(orientacoes.cartas.habilidades).length, habilidades.length);
+  for (const carta of habilidades) {
+    const cena = orientacoes.cartas.habilidades[carta.id];
+    assert.ok(cena?.startsWith("Cena específica:"), carta.nome);
+    for (const versao of [1, 2]) {
+      const prompt = montarPrompt(modelo, carta, orientacoes, { versao });
+      assert.ok(prompt.includes(cena), `${carta.nome} versão ${versao}`);
+      assert.match(prompt, /metade superior/);
+      assert.match(prompt, /Regras para compreender a habilidade/);
+    }
+  }
+  assert.match(orientacoes.cartas.habilidades[4], /Não mostre ataque acontecendo/);
+  assert.match(orientacoes.cartas.habilidades[11], /Krakon.*cospe/);
+  assert.match(orientacoes.cartas.habilidades[23], /ave.*rasante/);
+  assert.match(orientacoes.cartas.habilidades[41], /cena de cura/);
+});
+
 test("gera candidatas, regenera a apagada e preserva carta aprovada", async () => {
   const saida = await mkdtemp(join(tmpdir(), "catchall-candidatas-"));
   try {

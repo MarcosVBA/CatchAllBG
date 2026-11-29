@@ -32,6 +32,16 @@ Antes de negar ambas, pare o gerador em execução; a página pede confirmação
 
 O prompt geral está em `prompt.txt` e as orientações por categoria, fase e carta estão em `orientacoes.json`. Para monstros, o catálogo separa aparência e comportamento, cena e o enquadramento da candidata B. A candidata A destaca a silhueta de corpo inteiro. A B destaca a ação ou um detalhe marcante da mesma cena.
 
+Cada habilidade possui uma cena visual própria em `orientacoes.json`. As regras da carta servem de contexto; a cena especifica quem age, o efeito visível e o enquadramento, sem tentar desenhar números ou elementos de interface. As versões A e B mantêm a mesma ação e mudam o ponto de vista. Nas habilidades exclusivas de um monstro, a orientação descreve seus traços para favorecer a identificação, mas não envia automaticamente a arte do monstro como referência.
+
+Para consultar uma cena, mesmo quando já há imagem aprovada, use uma pasta de saída alternativa na prévia:
+
+```sh
+node imagens/gerar-candidatas.mjs --previa --categoria habilidades --ids 11 --saida imagens/previa-habilidades
+```
+
+Essa prévia não cria arquivos. O wrapper continua preservando as imagens finais e candidatas existentes; as novas orientações só são usadas nas gerações futuras. A página de revisão procura candidatas na pasta principal `imagens/`.
+
 Nas evoluções, o gerador inclui os traços herdados do catálogo. Para FLUX 3 Image e Klein, ele também envia o PNG final da forma anterior quando disponível. Procura primeiro na pasta definida por `--saida` e depois na pasta principal `imagens/`. Use `--sem-referencia` para gerar somente com o texto. A prévia informa quando a referência seria usada. As mudanças no prompt afetam as próximas gerações.
 
 ## Gerador individual anterior

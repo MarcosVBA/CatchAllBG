@@ -46,9 +46,14 @@ test("ataque bloqueado consome o bônus de Foco", () => {
   const atacante = ficha("Krakon", 0, 1);
   const defensor = ficha("Owlzin", 0, 1);
   const rodada = jogo(atacante, defensor, [6, 4, 1]);
+  assert.equal(rodada.observar(0).jogadores[0].bonusAtaqueTotal, 0);
   turno(rodada, 4, 2);
+  assert.equal(rodada.observar(0).jogadores[0].bonusProximoAtaque, 6);
+  assert.equal(rodada.observar(0).jogadores[0].bonusAtaqueTotal, 6);
   const antes = energias(rodada)[1];
   turno(rodada, 1, 3); // Repetir usa Defesa novamente.
+  assert.equal(rodada.observar(0).jogadores[0].bonusProximoAtaque, 0);
+  assert.equal(rodada.observar(0).jogadores[0].bonusAtaqueTotal, 0);
   assert.equal(energias(rodada)[1], antes);
   turno(rodada, 3, 4); // Repetir usa Atacar, agora sem Foco.
   const dano = danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(defensor.monstroId), 4);
@@ -153,6 +158,7 @@ test("renovar as duas mãos acumula uma ficha por turno e aumenta o dano dos doi
   const rodada = jogo(combatente, combatente, [4, 4, 4, 4, 4, 4]);
   for (const fichas of [0, 1, 2]) {
     assert.deepEqual(rodada.observar(0).jogadores.map(p => p.ofensiva), Array(2).fill(fichaBase.ofensiva + fichas));
+    assert.deepEqual(rodada.observar(0).jogadores.map(p => p.bonusAtaqueTotal), Array(2).fill(fichas));
     turno(rodada, 2, 2);
     turno(rodada, 3, 3);
     const antes = energias(rodada);
@@ -367,11 +373,11 @@ test("evolução conserva as habilidades anteriores e combina as da nova forma",
   const flouly = id("Flouly");
   assert.deepEqual(prepararMonstro(catalogo, flouly, 2).cartas, [26, 60]);
   assert.equal(prepararMonstro(catalogo, flouly, 3).monstro.nome, "Flourosa");
-  assert.deepEqual(prepararMonstro(catalogo, flouly, 3).cartas, [26, 60, 40]);
-  assert.deepEqual(prepararMonstro(catalogo, flouly, 4).cartas, [26, 60, 40, 41]);
+  assert.deepEqual(prepararMonstro(catalogo, flouly, 3).cartas, [26, 60]);
+  assert.deepEqual(prepararMonstro(catalogo, flouly, 4).cartas, [26, 60, 41]);
   assert.equal(prepararMonstro(catalogo, flouly, 3, false).monstro.id, flouly);
   const rodada = jogo(ficha("Flouly", 3), ficha("Owlzin"));
-  assert.deepEqual(rodada.observar(0).mao, [1, 2, 3, 26, 40, 60]);
+  assert.deepEqual(rodada.observar(0).mao, [1, 2, 3, 26, 60]);
   assert.deepEqual(prepararMonstro(catalogo, id("Krakon"), 3).cartas, [11, 12]);
   assert.deepEqual(prepararMonstro(catalogo, id("Krakon"), 4).cartas, [11, 12, 13]);
 });
@@ -386,7 +392,7 @@ test("Ritmo de Caça ativa após o segundo ataque seguido do rival mesmo se Coro
   rodada.conferirDados();
 });
 
-test("toda habilidade da evolução acrescenta uma carta à coleção herdada", () => {
+test("habilidades inatas das evoluções são herdadas da forma anterior", () => {
   for (const origem of catalogo.monstros.values()) {
     const indice = origem.melhorias.findIndex(m => m.tipo === "evolucao");
     if (indice < 0) continue;
@@ -394,7 +400,9 @@ test("toda habilidade da evolução acrescenta uma carta à coleção herdada", 
     const evoluido = prepararMonstro(catalogo, origem.id, indice + 1);
     const novaForma = evoluido.monstro;
     const cartas = new Set(anterior.cartas);
-    for (const habilidade of [...novaForma.inatas, ...novaForma.melhorias.filter(m => m.tipo === "habilidade").map(m => m.id)]) {
+    assert.deepEqual(new Set(novaForma.inatas), cartas, novaForma.nome);
+    assert.deepEqual(new Set(evoluido.cartas), cartas, novaForma.nome);
+    for (const habilidade of novaForma.melhorias.filter(m => m.tipo === "habilidade").map(m => m.id)) {
       assert.ok(!cartas.has(habilidade), `${novaForma.nome}: habilidade ${habilidade} repetida`);
       cartas.add(habilidade);
     }
@@ -404,7 +412,7 @@ test("toda habilidade da evolução acrescenta uma carta à coleção herdada", 
 test("novas evoluções herdam habilidades e ativam suas passivas", () => {
   const casos = [
     ["Pumicão", "Cascalho em Órbita", 2, 1, []],
-    ["Agulhio", "Mergulho Oportuno", 1, 39, [4, 2]],
+    ["Agulhio", "Mergulho Oportuno", 1, 63, [4, 4]],
     ["Borbulim", "Bolha Errante", 2, 1, []],
     ["Voltilim", "Corrente de Retorno", 1, 1, [4, 4]],
   ];
@@ -429,10 +437,9 @@ test("novas evoluções herdam habilidades e ativam suas passivas", () => {
 
 test("novas habilidades de cura e bloqueio recuperam os valores descritos", () => {
   for (const [nome, pontos, habilidade, dados, cura] of [
-    ["Owlzin", 3, 39, [6, 6], 4],
     ["Flouly", 4, 41, [6], 5],
     ["Cascalhote", 2, 22, [6], 2],
-    ["Sardâmbar", 3, 43, [6], 3],
+    ["Borbulim", 4, 43, [6], 3],
   ]) {
     const rodada = jogo(ficha(nome, pontos, 1), ficha("Owlzin", 0, 1), dados);
     turno(rodada, 3, 1);
@@ -689,7 +696,7 @@ test("Gustavo não rerrola ataque nem condição de Sobrecarga", () => {
 
 test("Gustavo pode rerrolar o dado de uma habilidade de cura", () => {
   const rodada = jogo(ficha("Owlzin", 2, 3), ficha("Krakon", 0, 1), [4, 1, 6], {
-    catalogo: catalogoComCurarI(), rerrolar: ({ jogador, motivo }) => jogador === 0 && motivo === "Curar I",
+    catalogo: catalogoComCurarI(), rerrolar: ({ jogador, motivo }) => jogador === 0 && motivo === "Curar",
   });
   turno(rodada, 3, 1);
   const antes = energias(rodada)[0];
@@ -764,13 +771,14 @@ test("Mergulho Restaurador não cura quando é bloqueado integralmente", () => {
 });
 
 test("Preso não consome nem impede a cura do item Salva Vidas", () => {
-  const rodada = jogo(ficha("Lamatim", 1, 1), { ...ficha("Owlzin", 0, 1), itens: [3] }, [3]);
+  const rodada = jogo(ficha("Lamatim", 1, 1), { ...ficha("Owlzin", 0, 1), itens: [3] }, [3, 3, 3]);
   turno(rodada, 38, 3);
   assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(7));
   const antes = energias(rodada)[1];
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 1);
-  const eventos = rodada.escolherItem(1, 3);
+  rodada.escolherItem(1, 3);
+  const eventos = rodada.escolherCarta(1, 1);
   assert.equal(energias(rodada)[1], antes + 4);
   assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(7));
   assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 3));
@@ -792,13 +800,26 @@ test("Esporos não afeta a cura de Super Cura nem consome a condição", () => {
   rodada.conferirDados();
 });
 
+test("Salva Vidas nega o dano do ataque sem impedir seus outros efeitos", () => {
+  const rodada = jogo(ficha("Jaturru", 2, 1), { ...ficha("Owlzin", 0, 1), itens: [3] }, []);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 49);
+  rodada.escolherItem(1, 3);
+  const eventos = rodada.escolherCarta(1, 2);
+  assert.equal(energias(rodada)[1], 30);
+  assert.ok(eventos.some(e => e.tipo === "dano-negado" && e.jogador === 1));
+  assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(3));
+  rodada.conferirDados();
+});
+
 test("Esporos distingue a cura do item da cura da passiva Facho na Névoa", () => {
   const rodada = jogo(ficha("Vinhabril", 1, 1), { ...ficha("Lanterno", 0, 1), itens: [3] }, [6, 3]);
   turno(rodada, 35, 3);
   const antes = energias(rodada)[1];
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 1);
-  const eventos = rodada.escolherItem(1, 3);
+  rodada.escolherItem(1, 3);
+  const eventos = rodada.escolherCarta(1, 2);
   assert.equal(energias(rodada)[1], antes + 4);
   assert.ok(eventos.some(e => e.tipo === "rolagem" && e.motivo === "Esporos"));
   assert.ok(!rodada.observar(1).jogadores[1].condicoes.includes(4));

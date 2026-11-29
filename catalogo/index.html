@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101722">
+  <title>Catálogo de cartas · Nexoferas</title>
+  <link rel="stylesheet" href="../prototipo/estilo.css">
+  <link rel="stylesheet" href="../prototipo/enquadramentos.css">
+  <link rel="stylesheet" href="./catalogo.css">
+</head>
+<body>
+  <header class="catalogo-header"><a href="../prototipo/" aria-label="Voltar ao jogo"><img src="../prototipo/logo-nexoferas.png" alt="Nexoferas"></a><a class="catalogo-voltar" href="../prototipo/">Voltar ao jogo</a></header>
+  <main class="catalogo-pagina">
+    <section class="catalogo-intro"><span class="catalogo-sobre">O universo de Nexoferas</span><h1>Catálogo de cartas</h1><p>Explore os monstros, habilidades, treinadores, itens e condições do jogo.</p></section>
+    <section class="catalogo-filtros" aria-label="Filtrar cartas">
+      <label class="catalogo-busca">Buscar carta<input id="busca" type="search" placeholder="Nome, descrição ou número" autocomplete="off"></label>
+      <div id="categorias" class="catalogo-categorias" aria-label="Categorias"></div>
+    </section>
+    <p id="estado" class="catalogo-estado" role="status" aria-live="polite">Carregando cartas...</p>
+    <div id="cartas" class="catalogo-grade"></div>
+  </main>
+  <dialog id="detalhe" class="catalogo-dialogo" aria-labelledby="detalhe-titulo"><div class="detalhe-conteudo"><div class="detalhe-topo"><h2 id="detalhe-titulo"></h2><form method="dialog"><button type="submit" aria-label="Fechar">×</button></form></div><div class="detalhe-corpo"><div id="detalhe-carta" class="detalhe-carta"></div><div id="detalhe-texto" class="detalhe-texto"></div></div></div></dialog>
+  <script type="module" src="./catalogo.mjs"></script>
+</body>
+</html>

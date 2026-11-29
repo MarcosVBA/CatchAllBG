@@ -1,0 +1,43 @@
+body { background: radial-gradient(ellipse at 75% 0, #244d46 0, #152735 35%, #101722 72%); }
+.catalogo-header { display:flex; align-items:center; justify-content:space-between; max-width:90rem; padding:1.1rem 1.5rem; margin:auto; border-bottom:1px solid #ffffff1a; }
+.catalogo-header img { display:block; width:min(12rem,45vw); height:auto; }
+.catalogo-voltar { color:#f9d18d; font-weight:700; text-decoration:none; }
+.catalogo-voltar:hover { text-decoration:underline; }
+.catalogo-pagina { max-width:90rem; margin:auto; padding:3rem 1.5rem 5rem; }
+.catalogo-intro { max-width:46rem; margin-bottom:2rem; }
+.catalogo-sobre { color:#f6be69; text-transform:uppercase; font-size:.78rem; font-weight:800; letter-spacing:.13em; }
+.catalogo-intro h1 { margin:.55rem 0; font-size:clamp(2.5rem,5vw,4.2rem); line-height:1.05; letter-spacing:-.04em; }
+.catalogo-intro p { margin:0; color:#c6d2dc; font-size:1.05rem; line-height:1.55; }
+.catalogo-filtros { display:flex; align-items:end; gap:1rem; flex-wrap:wrap; padding:1rem; border:1px solid #425569; border-radius:.8rem; background:#172333dd; }
+.catalogo-busca { display:grid; gap:.4rem; flex:1 1 18rem; font-size:.85rem; font-weight:700; }
+.catalogo-busca input { width:100%; padding:.7rem .8rem; border:1px solid #56697c; border-radius:.5rem; background:#0f1a27; color:#fff; font:inherit; font-size:1rem; }
+.catalogo-categorias { display:flex; gap:.4rem; flex-wrap:wrap; }
+.catalogo-categorias button { padding:.6rem .75rem; border:1px solid #53687a; border-radius:.5rem; background:#24364a; color:#e1ebf2; font:inherit; font-size:.86rem; font-weight:700; cursor:pointer; }
+.catalogo-categorias button[aria-pressed="true"] { color:#17222c; background:#f6be69; border-color:#f6be69; }
+.catalogo-estado { color:#bdcbd7; margin:1.25rem 0; }
+.catalogo-grade { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%, 13rem),1fr)); gap:1.25rem; align-items:start; }
+.catalogo-entrada { min-width:0; cursor:pointer; border-radius:.55rem; transition:transform .18s ease; }
+.catalogo-entrada:hover, .catalogo-entrada:focus-within { transform:translateY(-.3rem); }
+.catalogo-entrada > .carta { width:100%; }
+.catalogo-entrada > .carta:focus-visible { outline:3px solid #f6be69; outline-offset:4px; }
+.condicao-carta { position:relative; container-type:inline-size; display:flex; flex-direction:column; aspect-ratio:63/88; overflow:hidden; padding:0; border:1px solid #111; border-radius:3.5%; background:#322b46; color:#f9f4ff; }
+.condicao-carta-topo { padding:4%; font:700 6cqw/1.1 Georgia,serif; background:#171324d9; }
+.condicao-carta-centro { display:grid; place-items:center; flex:1; background:radial-gradient(circle,#6f6089,#30283f); }
+.condicao-carta-centro .marcador-condicao { width:34cqw; height:34cqw; }
+.condicao-carta-centro svg { width:20cqw; height:20cqw; }
+.condicao-carta-faixa { padding:2% 4%; background:#594966; font-size:3cqw; font-weight:800; text-transform:uppercase; }
+.condicao-carta-texto { display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:7; overflow:hidden; margin:0 2.5% 2.5%; padding:3%; border-radius:0 0 5px 5px; background:#f2ebf6; color:#352c3d; font:600 3.1cqw/1.25 system-ui,sans-serif; }
+.catalogo-dialogo { width:min(54rem,94vw); max-height:92dvh; padding:0; border:1px solid #887451; border-radius:1rem; color:#f3f0e7; background:#182636; box-shadow:0 1rem 4rem #000b; }
+.catalogo-dialogo::backdrop { background:#080e19e8; }
+.detalhe-conteudo { padding:1rem; }
+.detalhe-topo { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.detalhe-topo h2 { margin:0; font-size:1.3rem; }
+.detalhe-topo button { width:2.5rem; height:2.5rem; padding:0; border:0; border-radius:.5rem; color:#fff; background:#344658; font-size:1.8rem; cursor:pointer; }
+.detalhe-corpo { display:grid; grid-template-columns:minmax(0,19rem) minmax(0,1fr); align-items:start; gap:1.5rem; }
+.detalhe-carta > .carta { width:100%; }
+.detalhe-texto { display:grid; gap:.8rem; color:#d6e1e6; line-height:1.5; }
+.detalhe-texto .monstro-bloco, .detalhe-texto .tooltip-habilidade { display:grid; gap:.2rem; }
+.detalhe-texto b { color:#f6ce8d; }
+.detalhe-texto .carta-descricao { color:#d6e1e6; font-size:1rem; }
+@media(max-width:600px) { .catalogo-pagina { padding:2rem 1rem 4rem; } .catalogo-grade { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.7rem; } .detalhe-corpo { grid-template-columns:1fr; } .detalhe-carta { width:min(19rem,100%); margin:auto; } }
+@media(prefers-reduced-motion:reduce) { .catalogo-entrada { transition:none; } }
