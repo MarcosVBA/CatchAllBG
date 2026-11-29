@@ -22,13 +22,13 @@ node imagens/gerar-candidatas.mjs
 
 A execução normal é paga e pode gerar até 284 imagens para o catálogo atual vazio. `--limite` restringe o número de imagens, e `--saida`, `--modelo`, `--proporcao`, `--resolucao` e `--prompt` também estão disponíveis. Use `--ajuda` para ver as opções. Confirme preços e saldo antes de executar; o script para no primeiro erro e não tenta novamente automaticamente. Um erro após a chamada pode ter gerado cobrança.
 
-Os CSVs indicam apenas a imagem final, por exemplo `monstros/1.png`, relativa à pasta `imagens/`. Escolha visualmente a candidata e copie-a para `imagens/monstros/1.png`, preservando as candidatas. O wrapper nunca altera essa imagem final. O protótipo exibe as artes finais disponíveis automaticamente; sem imagem a carta permanece utilizável. As pastas de imagens geradas são ignoradas pelo Git; para distribuí-las, será necessário decidir como incluí-las no projeto.
+Os CSVs indicam apenas a imagem final, por exemplo `monstros/1.png`, relativa à pasta `imagens/`. Escolha visualmente a candidata e copie-a para `imagens/monstros/1.png`, preservando as candidatas. O wrapper nunca altera essa imagem final. O protótipo exibe as artes finais disponíveis automaticamente; sem imagem a carta permanece utilizável. As artes finais podem ser adicionadas ao Git e publicadas com o projeto. As candidatas e as imagens rejeitadas são ignoradas pelo Git.
 
 ## Revisão das candidatas
 
 Inicie em outro terminal com `node imagens/revisar.mjs` e abra [a revisão local](http://127.0.0.1:4179/). A página mostra cartas com as duas candidatas disponíveis. Escolha A ou B para copiar a arte final, ou use o filtro de aprovadas para trocar uma escolha com confirmação. Atualize a lista para ver novas candidatas.
 
-Antes de negar ambas, pare o gerador em execução; a página pede confirmação, mas não detecta automaticamente outros processos. As candidatas rejeitadas são movidas para `imagens/rejeitadas/`, preservando o histórico, e voltam a ser geradas na próxima execução do wrapper. A revisão não chama a API. Para encerrar a página, pressione Ctrl+C no terminal do servidor. As pastas das imagens e do histórico são ignoradas pelo Git.
+Antes de negar ambas, pare o gerador em execução; a página pede confirmação, mas não detecta automaticamente outros processos. As candidatas rejeitadas são movidas para `imagens/rejeitadas/`, preservando o histórico, e voltam a ser geradas na próxima execução do wrapper. A revisão não chama a API. Para encerrar a página, pressione Ctrl+C no terminal do servidor. As candidatas e o histórico são ignorados pelo Git.
 
 O prompt geral está em `prompt.txt` e as orientações por categoria, fase e carta estão em `orientacoes.json`. Para monstros, o catálogo separa aparência e comportamento, cena e o enquadramento da candidata B. A candidata A destaca a silhueta de corpo inteiro. A B destaca a ação ou um detalhe marcante da mesma cena.
 

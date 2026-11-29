@@ -20,7 +20,7 @@ Na configuração **Settings → Pages** do repositório, selecione **GitHub Act
 
 Para montar o mesmo pacote estático localmente, execute `bash prototipo/empacotar-pages.sh /caminho/para/diretorio-vazio` na raiz do repositório. O site usa caminhos relativos e abre a mesa de jogo pelo `index.html` do pacote.
 
-O pacote inclui apenas artes finais presentes em `imagens/<categoria>/<id>.png`, não as candidatas. As pastas de imagens são ignoradas pelo Git; para que o workflow publicado as receba, é preciso disponibilizar as artes finais ao workflow, por exemplo adicionando-as explicitamente ao repositório.
+O pacote inclui apenas artes finais presentes em `imagens/<categoria>/<id>.png`. Adicione e envie essas artes ao repositório para que o workflow de publicação as receba. As candidatas e as imagens rejeitadas são ignoradas pelo Git.
 
 ## Decisões do protótipo
 
