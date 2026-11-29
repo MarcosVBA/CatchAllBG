@@ -19,20 +19,22 @@ Sem --gerar, apenas exibe a prévia e não envia requisições.
   --categoria NOME         monstros, habilidades, treinadores, itens ou condicoes
   --ids 1,2,3              IDs dentro da categoria escolhida
   --limite N               Limita a quantidade de imagens pendentes
-  --modelo ID              Modelo da API de imagens (padrão: FLUX 3 Image Klein)
+  --modelo ID              Modelo da API de imagens (padrão: FLUX 3 Image)
   --proporcao RAZAO        Proporção (padrão: 2:3)
   --resolucao VALOR        Resolução da API (padrão: 768)
   --prompt CAMINHO         Arquivo de modelo de prompt
-  --saida DIRETORIO        Diretório das imagens e metadados
+  --sem-referencia         Usa apenas texto nas evoluções
+  --saida DIRETORIO        Diretório das imagens
   --ajuda                  Mostra esta ajuda`;
 
 export function opcoesDe(args) {
-  const o = { gerar: false, modelo: "black-forest-labs/flux-3-image-klein", proporcao: "2:3", resolucao: "768", prompt: join(raiz, "imagens/prompt.txt"), saida: join(raiz, "imagens/geradas") };
+  const o = { gerar: false, modelo: "black-forest-labs/flux-3-image", proporcao: "2:3", resolucao: "768", prompt: join(raiz, "imagens/prompt.txt"), saida: join(raiz, "imagens/geradas") };
   const campos = { "--categoria": "categoria", "--ids": "ids", "--limite": "limite", "--modelo": "modelo", "--proporcao": "proporcao", "--resolucao": "resolucao", "--prompt": "prompt", "--saida": "saida" };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === "--gerar") o.gerar = true;
     else if (arg === "--ajuda") o.ajuda = true;
+    else if (arg === "--sem-referencia") o.semReferencia = true;
     else if (campos[arg]) {
       const valor = args[++i];
       if (!valor || valor.startsWith("--")) throw new Error(`Informe um valor para ${arg}.`);
@@ -74,15 +76,44 @@ export async function carregarCartas() {
   return lista;
 }
 
-export function montarPrompt(modelo, carta, orientacoes = {}) {
-  const dados = Object.entries(carta.dados)
-    .filter(([chave, valor]) => valor && !chave.startsWith("id_") && !chave.startsWith("nome_") && !["quantidade", "imagem"].includes(chave))
-    .map(([chave, valor]) => `${chave}: ${valor}`).join("\n");
-  const valores = { categoria: carta.categoria, nome: carta.nome, dados,
-    orientacao: orientacoes[carta.categoria === "monstros" ? carta.dados.funcao_setup : carta.categoria] ?? "",
-    anterior: carta.anterior ? `Forma anterior — ${carta.anterior.nome}: ${carta.anterior.dados.descricao_monstro}` : "" };
+export function montarPrompt(modelo, carta, orientacoes = {}, { versao = 1, referencia } = {}) {
+  const campos = {
+    monstros: [["descricao_monstro", "Aparência e comportamento"], ["cena_monstro", "Cena"], ["tipo", "Elemento"], ["trilha", "Ambiente"]],
+    treinadores: [["descricao_treinador", "Descrição do personagem"]],
+    habilidades: [["efeito", "Efeito da habilidade"]],
+    itens: [["efeito", "Função do item"]],
+    condicoes: [["descricao_condicao", "Efeito da condição"]],
+  };
+  const dados = (campos[carta.categoria] ?? []).filter(([chave]) => carta.dados[chave])
+    .map(([chave, rotulo]) => `${rotulo}: ${carta.dados[chave]}`);
+  if (carta.categoria === "monstros") {
+    const enquadramento = versao === 2
+      ? ["Aproxime a câmera da ação e mantenha os traços distintivos visíveis.", carta.dados.enquadramento_monstro].filter(Boolean).join(" ")
+      : "Mostre a criatura de corpo inteiro em três quartos. Deixe espaço em volta da silhueta e mantenha visível o que sustenta a pose ou o movimento.";
+    dados.push(`Enquadramento: ${enquadramento}`);
+  } else {
+    dados.push(versao === 2
+      ? "Enquadramento: aproxime a vista do gesto, do efeito ou do detalhe que dá identidade ao assunto. Preserve as marcas e cores especificadas."
+      : "Enquadramento: mostre o assunto com a silhueta clara e espaço suficiente para situar a cena.");
+  }
+  const orientacaoGeral = orientacoes[carta.categoria === "monstros" ? carta.dados.funcao_setup : carta.categoria] ?? "";
+  const orientacaoIndividual = orientacoes.cartas?.[carta.categoria]?.[carta.id];
+  const tracos = carta.dados.tracos_herdados || carta.anterior?.dados.descricao_monstro?.split(/(?<=\.)\s+/, 1)[0];
+  const anterior = carta.anterior && tracos ? `Traços herdados de ${carta.anterior.nome}: ${tracos}` : "";
+  const valores = { categoria: carta.categoria, nome: carta.nome, dados: dados.join("\n"),
+    orientacao: [orientacaoGeral, orientacaoIndividual].filter(Boolean).join("\n"),
+    anterior: [anterior, referencia && "Use a imagem anexa como referência de identidade da forma anterior. Siga os traços herdados e a cena da forma evoluída."].filter(Boolean).join("\n") };
   for (const chave of ["categoria", "nome", "dados"]) if (!modelo.includes(`{{${chave}}}`)) throw new Error(`Prompt precisa conter {{${chave}}}.`);
   return modelo.replace(/\{\{(categoria|nome|dados|orientacao|anterior)\}\}/g, (_, chave) => valores[chave]);
+}
+
+export async function referenciaDaEvolucao(carta, o) {
+  if (!carta.anterior || o.semReferencia || !/^black-forest-labs\/flux-3-image(?:-klein)?(?:-\d{8})?$/.test(o.modelo)) return;
+  const arquivo = join("monstros", `${carta.anterior.id}.png`);
+  for (const pasta of new Set([resolve(o.saida), join(raiz, "imagens")])) {
+    const caminho = join(pasta, arquivo);
+    if (await existe(caminho)) return caminho;
+  }
 }
 
 async function existe(caminho) {
@@ -91,11 +122,22 @@ async function existe(caminho) {
 }
 
 export async function gerarImagem(carta, prompt, o, chave, requisitar = fetch) {
-  const body = { model: o.modelo, prompt, aspect_ratio: o.proporcao, resolution: o.resolucao, response_format: "b64_json", ...(o.formato ? { output_format: o.formato } : {}) };
+  // O FLUX 3 Image não aceita output_format; o Klein aceita.
+  const semFormato = /^black-forest-labs\/flux-3-image(?:-\d{8})?$/.test(o.modelo);
+  const body = { model: o.modelo, prompt, aspect_ratio: o.proporcao, resolution: o.resolucao, response_format: "b64_json", ...(o.formato && !semFormato ? { output_format: o.formato } : {}) };
+  if (o.referencia) {
+    const imagem = await readFile(o.referencia);
+    body.input_references = [{ type: "image_url", image_url: { url: `data:image/png;base64,${imagem.toString("base64")}` } }];
+  }
   const resposta = await requisitar("https://openrouter.ai/api/v1/images", {
     method: "POST", headers: { Authorization: `Bearer ${chave}`, "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
-  if (!resposta.ok) throw new Error(`OpenRouter retornou HTTP ${resposta.status}; consulte a conta ou os parâmetros antes de tentar novamente.`);
+  if (!resposta.ok) {
+    let detalhe;
+    try { detalhe = (await resposta.json())?.error?.message; } catch { /* A resposta pode não ser JSON. */ }
+    if (typeof detalhe === "string") detalhe = detalhe.replaceAll(chave, "[chave omitida]");
+    throw new Error(`OpenRouter retornou HTTP ${resposta.status}${detalhe ? `: ${detalhe}` : "; consulte a conta ou os parâmetros antes de tentar novamente."}`);
+  }
   const resultado = await resposta.json();
   const imagem = resultado.data?.[0];
   if (!imagem?.b64_json || !/^[A-Za-z0-9+/]+={0,2}$/.test(imagem.b64_json)) throw new Error("A API não retornou uma imagem em base64. A requisição pode ter sido cobrada; verifique a conta antes de repetir.");
@@ -105,7 +147,7 @@ export async function gerarImagem(carta, prompt, o, chave, requisitar = fetch) {
   const webp = bytes.subarray(0, 4).toString() === "RIFF" && bytes.subarray(8, 12).toString() === "WEBP";
   const extensao = png ? "png" : jpeg ? "jpg" : webp ? "webp" : null;
   if (!extensao) throw new Error("A API retornou dados que não são PNG, JPEG ou WebP. A requisição pode ter sido cobrada.");
-  return { bytes, extensao, uso: resultado.usage ?? null, pedido: body };
+  return { bytes, extensao, uso: resultado.usage ?? null };
 }
 
 export async function executar(o, { chave = process.env.OPENROUTER_API_KEY, requisitar = fetch, log = console.log } = {}) {
@@ -122,26 +164,31 @@ export async function executar(o, { chave = process.env.OPENROUTER_API_KEY, requ
   const pendentes = [];
   for (const carta of cartas) {
     const base = join(resolve(o.saida), carta.categoria, String(carta.id));
-    if ((await Promise.all(["png", "jpg", "webp", "json"].map(ext => existe(`${base}.${ext}`)))).some(Boolean)) {
+    if ((await Promise.all(["png", "jpg", "webp"].map(ext => existe(`${base}.${ext}`)))).some(Boolean)) {
       log(`Já existe: ${carta.categoria}/${carta.id} — ${carta.nome}`);
-    } else pendentes.push({ carta, base, prompt: montarPrompt(modeloPrompt, carta, orientacoes) });
+    } else pendentes.push({ carta, base });
   }
   const selecionadas = pendentes.slice(0, o.limite);
   log(`${selecionadas.length} de ${pendentes.length} cartas pendentes selecionadas. Modelo: ${o.modelo}; proporção: ${o.proporcao}; resolução: ${o.resolucao}.`);
   if (!o.gerar) {
-    for (const { carta, prompt } of selecionadas) log(`\n[${carta.categoria}/${carta.id}] ${carta.nome}\n${prompt}`);
+    for (const { carta } of selecionadas) {
+      const referencia = await referenciaDaEvolucao(carta, o);
+      const prompt = montarPrompt(modeloPrompt, carta, orientacoes, { referencia });
+      log(`\n[${carta.categoria}/${carta.id}] ${carta.nome}\n${prompt}`);
+    }
     log("Prévia: nenhuma requisição foi enviada. Use --gerar para gerar imagens pagas.");
     return;
   }
   if (!selecionadas.length) return;
   if (!chave) throw new Error("Defina OPENROUTER_API_KEY antes de gerar imagens.");
-  for (const { carta, base, prompt } of selecionadas) {
+  for (const { carta, base } of selecionadas) {
     log(`Gerando ${carta.categoria}/${carta.id} — ${carta.nome}...`);
     await mkdir(dirname(base), { recursive: true });
-    const imagem = await gerarImagem(carta, prompt, o, chave, requisitar);
+    const referencia = await referenciaDaEvolucao(carta, o);
+    const prompt = montarPrompt(modeloPrompt, carta, orientacoes, { referencia });
+    const imagem = await gerarImagem(carta, prompt, { ...o, referencia }, chave, requisitar);
     const arquivo = `${base}.${imagem.extensao}`;
     await writeFile(arquivo, imagem.bytes, { flag: "wx" });
-    await writeFile(`${base}.json`, JSON.stringify({ categoria: carta.categoria, id: carta.id, nome: carta.nome, arquivo: `${carta.id}.${imagem.extensao}`, data: new Date().toISOString(), parametros: imagem.pedido, uso: imagem.uso }, null, 2) + "\n", { flag: "wx" });
     log(`Salvo: ${arquivo}${imagem.uso?.cost != null ? ` (US$ ${imagem.uso.cost})` : ""}`);
   }
 }

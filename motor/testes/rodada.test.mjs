@@ -271,11 +271,11 @@ test("Sardâmbar preserva o bônus após bloqueios integral e parcial", () => {
 
 test("Marca de Penumbra rastreia com um de dano e volta a funcionar após renovação", () => {
   const monstros = new Map(catalogo.monstros);
-  const atacante = monstros.get(id("Ninhombra"));
+  const atacante = monstros.get(id("Rastrelva"));
   const defensor = monstros.get(id("Owlzin"));
   monstros.set(atacante.id, { ...atacante, ofensiva: defensor.defesa, energia: 1000 });
   monstros.set(defensor.id, { ...defensor, energia: 1000 });
-  const rodada = jogo(ficha("Ninhombra", 1, 1), ficha("Owlzin", 0, 1), Array(10).fill(1), { catalogo: { ...catalogo, monstros } });
+  const rodada = jogo(ficha("Rastrelva", 1, 1), ficha("Owlzin", 0, 1), Array(10).fill(1), { catalogo: { ...catalogo, monstros } });
   turno(rodada, 37, 4);
   assert.ok(rodada.observar(0).jogadores[1].condicoes.includes(6));
   turno(rodada, 2, 2);
@@ -476,7 +476,7 @@ test("escolha comum fica oculta até a segunda carta e rejeita jogadas inválida
 });
 
 test("Rastreado mostra só a carta do jogador rastreado antes da escolha adversária", () => {
-  const rodada = jogo(ficha("Ninhombra", 1), ficha("Krakuron", 0, 1), [6, 4]);
+  const rodada = jogo(ficha("Rastrelva", 1), ficha("Krakuron", 0, 1), [6, 4]);
   turno(rodada, 37, 4);
   rodada.iniciarTurno();
   assert.deepEqual(rodada.observar(0).ordemDeEscolha, [1, 0]);
@@ -489,7 +489,7 @@ test("Rastreado mostra só a carta do jogador rastreado antes da escolha advers�
 });
 
 test("quando ambos estão Rastreados, as escolhas voltam a ser simultâneas", () => {
-  const rodada = jogo(ficha("Ninhombra", 1), ficha("Ninhombra", 1), [5, 5]);
+  const rodada = jogo(ficha("Rastrelva", 1), ficha("Rastrelva", 1), [5, 5]);
   turno(rodada, 37, 37);
   rodada.iniciarTurno();
   assert.equal(rodada.observar(0).ordemDeEscolha, null);
@@ -583,7 +583,7 @@ test("Incendiar roda no início do turno, dura três testes e atravessa renovaç
 });
 
 test("renovação repõe ambas as mãos e preserva o gasto de Fio Cortante", () => {
-  const rodada = jogo(ficha("Pipavent"), ficha("Owlzin", 1, 2), [3]);
+  const rodada = jogo(ficha("Fendavento"), ficha("Owlzin", 1, 2), [3]);
   const antes = energias(rodada);
   turno(rodada, 1, 2);
   assert.equal(energias(rodada)[1], antes[1] - 7);

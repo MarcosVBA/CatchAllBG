@@ -84,15 +84,15 @@ test('habilidades incluem inatas, melhorias e herança anterior à evolução', 
   const links = e.get('habilidades').children;
   assert.ok(links.length > 0);
   const m = e.executar('estado.monstros.linhas.find(m => m.id_monstro === "4")');
-  assert.equal(m.nome_monstro, 'owlsel');
+  assert.equal(m.nome_monstro, 'Owlsel');
   e.executar('estado.indice = estado.monstros.linhas.findIndex(m => m.id_monstro === "3"); atualizar()');
   const bolha = e.get('habilidades').children.find(bloco => bloco.children[0].textContent.startsWith('Bolha de água'));
   const nomes = bolha.children[3].children.map(link => link.textContent);
-  assert.ok(nomes.some(nome => nome.startsWith('owlzin')));
-  assert.ok(nomes.some(nome => nome.startsWith('owlsel')));
+  assert.ok(nomes.some(nome => nome.startsWith('Owlzin')));
+  assert.ok(nomes.some(nome => nome.startsWith('Owlsel')));
   assert.ok(nomes.some(nome => nome.startsWith('Borbulião')));
-  bolha.children[3].children.find(link => link.textContent.startsWith('owlsel')).click();
-  assert.match(e.get('titulo').textContent, /owlsel/);
+  bolha.children[3].children.find(link => link.textContent.startsWith('Owlsel')).click();
+  assert.match(e.get('titulo').textContent, /Owlsel/);
 });
 
 test('salva no arquivo selecionado e protege edição externa', async () => {

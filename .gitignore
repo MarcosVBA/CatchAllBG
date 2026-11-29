@@ -2,6 +2,7 @@ node_modules/
 __pycache__/
 *.pyc
 /imagens/geradas/
+/imagens/rejeitadas/
 /imagens/monstros/
 /imagens/habilidades/
 /imagens/treinadores/

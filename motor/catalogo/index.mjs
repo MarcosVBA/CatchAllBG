@@ -67,7 +67,7 @@ export function lerCatalogo(textos) {
     id: inteiro(linha.id_monstro, "id_monstro"), nome: linha.nome_monstro,
     energia: inteiro(linha.energia, "energia"), ofensiva: inteiro(linha.ofensiva, "ofensiva", 0),
     defesa: inteiro(linha.defesa, "defesa", 0), passiva: passiva(linha.passiva_monstro),
-    descricaoPassiva: linha.passiva_monstro, descricao: linha.descricao_monstro, imagem: linha.imagem ?? "",
+    descricaoPassiva: linha.passiva_monstro, descricao: [linha.descricao_monstro, linha.cena_monstro].filter(Boolean).join(" "), imagem: linha.imagem ?? "",
     melhorias: lista(linha.melhorias_monstro).map(texto => {
       const partes = /^(habilidade|evolucao):(\d+)$/.exec(texto);
       if (!partes) throw new Error(`Melhoria desconhecida: ${texto}.`);

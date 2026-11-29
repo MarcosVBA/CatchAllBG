@@ -1,12 +1,13 @@
-Crie uma ilustração original para um jogo de aventura e captura de criaturas fantásticas, no estilo de animação japonesa infantil. Use line art clara e expressiva, cores vibrantes, formas bem definidas e personagens carismáticos. Busque o clima de aventura e amizade de Pokémon e Digimon, criando personagens e visuais próprios.
+Ilustre {{nome}}, da categoria {{categoria}} de Catch All.
+{{dados}}
+{{orientacao}}
+{{anterior}}
 
-Mostre uma cena composta com poucos elementos e leitura visual imediata. O assunto principal ocupa a maior parte da imagem e é reconhecível em tamanho pequeno. Use o ambiente, a iluminação e pequenos detalhes para reforçar sua personalidade e a ação, sem competir com o foco principal. Siga a descrição do catálogo para a aparência e a personalidade.
+Mostre um instante da cena. Use postura, olhar e gesto para expressar a personalidade. Faça o ambiente responder à ação com um detalhe visível, como uma folha inclinada, poeira no apoio da pata ou ondulações na água. Preserve os traços, cores e materiais descritos e mantenha-os legíveis quando a imagem for reduzida ao tamanho da carta.
+
+Use o acabamento de uma animação de aventura para toda a família. Desenhe um contorno mais marcado no assunto principal, com linhas internas mais finas e sombras em dois tons. Concentre a saturação no assunto e no detalhe da ação. Use menos contraste e menos detalhes no fundo para separar a silhueta. Mesmo em cenas noturnas, preserve a leitura dos olhos, das marcas e do contorno. Crie criaturas, roupas e objetos originais a partir da descrição e de referências da natureza. Evite reproduzir personagens, objetos e símbolos reconhecíveis de outras franquias.
+
+Neste universo, cada criatura capturada fica aprisionada dentro de uma pedra de energia. Em cenas de captura, represente a pedra como um mineral de contorno irregular com luz no interior. Reserve esse objeto para cartas cuja cena ou descrição envolva captura. Evite cápsulas ou dispositivos esféricos de captura.
 
 A imagem deve ser vertical, preenchida pela cena de ponta a ponta. Não inclua texto, letras, números, logotipos, molduras, bordas, ícones, estatísticas ou outros componentes de carta ou interface.
 
-Orientação para esta carta: {{orientacao}}
-Categoria: {{categoria}}
-Nome: {{nome}}
-Informações do catálogo:
-{{dados}}
-{{anterior}}

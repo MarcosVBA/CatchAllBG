@@ -1,9 +1,28 @@
 {
   "inicial": "Crie uma criatura atraente e fofa, com expressão carismática e traços de animais reconhecíveis. Respeite sua descrição, tipo e personalidade; evite torná-la genérica ou necessariamente arredondada.",
   "capturavel": "Crie uma criatura fantástica carismática com traços de animais reconhecíveis, respeitando sua descrição, tipo e personalidade.",
-  "evolucao": "Preserve os traços que conectam a criatura à forma anterior. Sua silhueta pode ser mais elaborada, imponente ou intimidadora se combinar com sua descrição, mantendo o tom infantil.",
+  "evolucao": "Mostre apenas a forma evoluída na cena descrita para ela. Use a descrição da forma anterior como referência para os traços herdados, como cores, marcas e anatomia. As mudanças da evolução devem ser visíveis sem perder os traços de família.",
   "habilidades": "Represente o efeito em uma cena simples e dinâmica. Destaque a ação ou o fenômeno sem depender de números ou símbolos de regras.",
   "itens": "Destaque o objeto principal em um ambiente que sugira sua função e história, com poucos elementos ao redor.",
-  "treinadores": "Siga a descrição individual, usando expressão e postura que comuniquem a personalidade do personagem.",
-  "condicoes": "Represente o efeito de forma visual e compreensível, com fantasia e sem violência gráfica."
+  "treinadores": "Mostre um único treinador, com rosto, cabelo, tom de pele, roupas e acessórios da descrição claramente visíveis. Use expressão e postura que comuniquem sua personalidade. Respeite o tom de pele especificado para cada personagem; não use iluminação ou bronzeamento que o alterem.",
+  "condicoes": "Represente o efeito de forma visual e compreensível, com fantasia e sem violência gráfica.",
+  "cartas": {
+    "treinadores": {
+      "1": "Marcos é um garoto branco de pele clara, com óculos, cabelo loiro no topo e escuro na base, e camisa florida. Sua postura transmite timidez e atenção.",
+      "2": "Dri é uma garota branca de pele clara, com cabelo vermelho, vestido preto e brincos dourados chamativos. Sua expressão e postura transmitem energia.",
+      "3": "Gustavo é um garoto moreno de cabelo crespo, corpo magro e roupa esportiva com regata. Sua expressão é reservada e amigável.",
+      "4": "Iara é uma guia de expedições indígena brasileira, de pele morena, cabelo preto liso e roupas práticas de trilha. Mostre-a orientando sua equipe sem figurinos estereotipados.",
+      "5": "Bento é um treinador negro de pele escura e cabelo curto crespo, com roupas resistentes de exploração. Sua postura transmite paciência e proteção.",
+      "6": "Lia é uma treinadora de ascendência leste-asiática, pele clara e cabelo preto liso, com roupas práticas e expressão concentrada de estrategista.",
+      "7": "Nina é uma exploradora de pele parda, cabelo castanho cacheado e roupas de aventura. Sua postura sugere curiosidade e agilidade.",
+      "8": "Caio é um cuidador de pele clara, cabelo castanho ondulado e roupas simples de trilha. Sua expressão transmite cuidado e tranquilidade."
+    },
+    "itens": {
+      "1": "Mostre uma pedra de energia portátil, de contorno mineral irregular, facetas naturais e um brilho que pulsa no interior. A pedra aprisiona a criatura capturada. Ilustre a pedra como objeto principal, pousada sobre raízes expostas, com uma silhueta difusa visível em seu núcleo luminoso.",
+      "2": "Mostre um frasco de cura potente, luminoso e visualmente distinto, como objeto central.",
+      "3": "Mostre um objeto protetor que sugira escudo e recuperação, identificável como item de aventura.",
+      "4": "Mostre um mapa de trilha aberto, com caminhos e marcos ilustrados sem letras, números ou símbolos de interface.",
+      "5": "Mostre um frasco de poção de força, com energia visual que sugira vigor, distinto do frasco de cura."
+    }
+  }
 }
