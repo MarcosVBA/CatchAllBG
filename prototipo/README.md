@@ -14,6 +14,10 @@ Abra [a mesa de jogo](http://127.0.0.1:4178/prototipo/). A semente é opcional. 
 
 O jogo mostra automaticamente as artes finais indicadas pela coluna `imagem` dos CSVs, quando os arquivos existem em `imagens/`. Por exemplo, escolha uma candidata do Krakon e copie-a para `imagens/monstros/1.png`. As candidatas numeradas não são exibidas automaticamente. As cartas continuam funcionando sem a imagem. Consulte o [guia de geração](../imagens/README.md).
 
+As escolhas de monstros exibem a face da carta. Passe o mouse ou navegue até ela pelo teclado para consultar a descrição, a passiva e o progresso. A página `cartas/todas-monstros.html` reúne as cartas para impressão; após editar o catálogo, atualize-a com `node cartas/gerar-cartas.mjs`.
+
+Para ajustar a posição das artes, inicie o servidor local e abra `http://127.0.0.1:4178/editor/enquadramento.html`. Escolha uma carta, ajuste o zoom e a posição e salve. Os ajustes são gravados em `prototipo/enquadramentos.css`, compartilhado pelo jogo e pela página de impressão. Recarregue o jogo após salvar e inclua esse arquivo nas alterações enviadas ao repositório.
+
 ## Publicar no GitHub Pages
 
 Na configuração **Settings → Pages** do repositório, selecione **GitHub Actions** como fonte. O [workflow](../.github/workflows/pages.yml) executa os testes e publica o jogo a cada atualização na branch `main`. Também é possível iniciar a publicação em **Actions → Publicar protótipo → Run workflow**.

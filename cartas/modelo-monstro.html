@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catch All — modelo de carta de monstro</title>
+  <link rel="stylesheet" href="../prototipo/enquadramentos.css">
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #202925; color: #f6f1e5; font-family: Georgia, serif; }
+    .pagina { display: grid; justify-items: center; gap: 24px; padding: 32px 16px 48px; }
+    .controles { width: min(100%, 580px); font: 15px/1.5 system-ui, sans-serif; text-align: center; }
+    .controles h1 { font: 700 24px Georgia, serif; margin: 0 0 6px; }
+    .controles p { color: #c4cdc0; margin: 0 0 16px; }
+    button { border: 0; border-radius: 5px; background: #e2bc77; color: #302319; font: 700 14px system-ui, sans-serif; padding: 11px 18px; cursor: pointer; }
+    .escala { width: min(100%, 420px); container-type: inline-size; }
+    .carta { position: relative; isolation: isolate; width: 100%; aspect-ratio: 63 / 88; display: flex; flex-direction: column; padding: 0; color: #2f271e; border: 1px solid #111; border-radius: 3.5%; background: #574438; box-shadow: 0 16px 50px #0008; overflow: hidden; }
+    .cabecalho { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 5px; min-height: 10%; padding: 2.5% 4%; color: #fff8e9; background: linear-gradient(#17130fe8, #2118109c 80%, transparent); text-shadow: 0 1px 3px #000; }
+    .nome { margin: 0; font-size: 7cqw; line-height: 1; letter-spacing: -.04em; }
+    .tipo { display: inline-flex; align-items: center; gap: 1.2cqw; flex: none; padding: 1.2cqw 1.9cqw; background: #78372c; color: #fff2dc; border: 1px solid #e4b87b; border-radius: 30px; font: 800 2.8cqw system-ui, sans-serif; text-transform: uppercase; letter-spacing: .07em; }
+    .simbolo { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 1.6em; height: 1.6em; padding: 0; border-radius: 50%; font: 800 1em/1 "Segoe UI Symbol", "Segoe UI", sans-serif; text-align: center; vertical-align: middle; }
+    .simbolo svg { display: block; width: 65%; height: 65%; flex: none; }
+    .tipo .simbolo { color: #78372c; background: #fff2dc; }
+    .fraqueza { display: inline-flex; align-items: center; gap: .35em; }
+    .fraqueza .simbolo { color: #fff; background: #356f8d; }
+    .legenda { width: min(100%, 580px); color: #e9e8dc; font: 14px system-ui, sans-serif; }
+    .legenda h2 { font-size: 15px; margin: 0 0 12px; }
+    .legenda ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; list-style: none; padding: 0; margin: 0; }
+    .legenda li { display: flex; align-items: center; gap: 7px; }
+    .legenda .simbolo { color: #26352c; background: #e6ddc5; font-size: 17px; }
+    .arte { position: absolute; inset: 0; z-index: -1; background: #574438; }
+    .arte img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+    .faixa { display: flex; justify-content: space-between; align-items: center; margin: auto 2.5% 0; padding: 1.5% 3%; color: #fff; background: var(--cor-elemento, #9e352a); border-top: 1px solid var(--borda-elemento, #e7b59c); font: 700 2.7cqw system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+    .conteudo { display: flex; flex-direction: column; margin: 0 2.5% 2.5%; padding: 2% 3% 2%; background: linear-gradient(145deg, #fff, var(--fundo-elemento, #ffe5d6)); border: 1px solid var(--borda-elemento, #e7b59c); border-top: 0; border-radius: 0 0 5px 5px; box-shadow: inset 0 0 0 1px #ffffffa8; }
+    .atributos { display: grid; grid-template-columns: repeat(3,1fr); border-bottom: 1px solid #cbbd9d; padding-bottom: 1.5%; text-align: center; }
+    .atributos > div + div { border-left: 1px solid #d9cfb7; }
+    .atributos small { display: block; color: #78664c; font: 800 2.4cqw system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase; }
+    .icone-carta { display: inline-block; width: 1.7em; height: 1.7em; vertical-align: middle; }
+    .icone-energia { color: #25834d; }
+    .icone-ofensiva { color: #bd3f39; }
+    .icone-defesa { color: #397f89; }
+    .icone-habilidade, .icone-evolucao { color: #a76a37; }
+    .atributos strong { font: 800 6cqw system-ui, sans-serif; line-height: 1.1; }
+    .melhorias { padding-top: 1.5%; }
+    .titulo-secao { margin: 0 0 1%; color: #8c593d; font: 800 2.4cqw system-ui, sans-serif; letter-spacing: .13em; text-transform: uppercase; }
+    .passo { display: grid; grid-template-columns: 1.4em 1fr; gap: .3em; align-items: baseline; margin: .8% 0; font-size: 3.5cqw; line-height: 1.15; font-weight: 700; }
+    .passo span:first-child { color: #a66a46; font: 800 .75em system-ui, sans-serif; }
+    .rodape { display: flex; justify-content: space-between; align-items: end; gap: 1.4cqw; border-top: 1px solid #cbbd9d; margin-top: 1%; padding-top: 1.5%; color: #67563f; font: 700 2.4cqw system-ui, sans-serif; }
+    .marca { font: 900 3cqw Georgia, serif; letter-spacing: .06em; color: #65452f; }
+    @page { size: A4; margin: 12mm; }
+    @media print { body { background: white; } .pagina { display: block; padding: 0; } .controles, .legenda { display: none; } .escala { width: 63mm; } .carta { width: 63mm; height: 88mm; box-shadow: none; print-color-adjust: exact; -webkit-print-color-adjust: exact; } .nome { font-size: 17px; } .tipo { font-size: 7px; padding: 3px 5px; } .faixa { font-size: 7px; } .atributos small, .titulo-secao { font-size: 6px; } .atributos strong { font-size: 14px; } .passo { font-size: 8px; } .rodape, .marca { font-size: 7px; } }
+  </style>
+</head>
+<body>
+<main class="pagina">
+  <div class="controles">
+    <h1>Modelo de carta de monstro</h1>
+    <p>Exemplo com Krakon · impressão em tamanho de carta 63 × 88 mm</p>
+    <button type="button" onclick="window.print()">Imprimir ou salvar em PDF</button>
+  </div>
+  <div class="escala">
+    <article class="carta" aria-label="Carta de monstro Krakon">
+      <header class="cabecalho"><h2 class="nome">Krakon</h2><span class="tipo"><span class="simbolo" aria-hidden="true">▲</span>Fogo</span></header>
+      <div class="arte"><img src="../imagens/monstros/1.png" alt="Ilustração de Krakon"></div>
+      <div class="faixa"><span>Monstro inicial</span><span>001</span></div>
+      <div class="conteudo">
+        <div class="atributos"><div><small><svg class="icone-carta icone-energia" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/></svg> Energia</small><strong>26</strong></div><div><small><svg class="icone-carta icone-ofensiva" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 9 5v9l3 3 3-3V5z"/><path d="M7 16h10M12 17v4M10 22h4"/></svg> Ofensiva</small><strong>6</strong></div><div><small><svg class="icone-carta icone-defesa" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2 20 5v6c0 5-3 8-8 11-5-3-8-6-8-11V5z"/><path d="M12 6v12"/></svg> Defesa</small><strong>2</strong></div></div>
+        <section class="melhorias" aria-label="Sequência de melhorias">
+          <h3 class="titulo-secao">Sequência de melhorias</h3>
+          <div class="passo"><span><svg class="icone-carta icone-habilidade" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.7L21 11l-6.6 2.3L12 20l-2.4-6.7L3 11l6.6-2.3z"/><path d="M19 17v4m-2-2h4"/></svg></span><span>1 · Guspe de Chama</span></div>
+          <div class="passo"><span><svg class="icone-carta icone-habilidade" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.7L21 11l-6.6 2.3L12 20l-2.4-6.7L3 11l6.6-2.3z"/><path d="M19 17v4m-2-2h4"/></svg></span><span>2 · Pele Quente</span></div>
+          <div class="passo"><span><svg class="icone-carta icone-evolucao" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17 12 8l7 9M12 8v13M8 5h8"/></svg></span><span>3 · Evolui para Krakuron</span></div>
+        </section>
+        <footer class="rodape"><span class="fraqueza">FRAQUEZA <span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span> ÁGUA</span><span class="marca">CATCH ALL</span></footer>
+      </div>
+    </article>
+  </div>
+  <section class="legenda" aria-label="Padrão de símbolos dos elementos">
+    <h2>Símbolos dos elementos</h2>
+    <ul>
+      <li><span class="simbolo" aria-hidden="true">▲</span>Fogo</li>
+      <li><span class="simbolo" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M3 8c2-2 4-2 6 0s4 2 6 0 4-2 6 0M3 15c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg></span>Água</li>
+      <li><span class="simbolo" aria-hidden="true">✿</span>Grama</li>
+      <li><span class="simbolo" aria-hidden="true">◆</span>Rocha</li>
+      <li><span class="simbolo" aria-hidden="true">✦</span>Inseto</li>
+      <li><span class="simbolo" aria-hidden="true">▪</span>Normal</li>
+      <li><span class="simbolo" aria-hidden="true">◐</span>Noturno</li>
+      <li><span class="simbolo" aria-hidden="true">◉</span>Psíquico</li>
+      <li><span class="simbolo" aria-hidden="true">◈</span>Voador</li>
+      <li><span class="simbolo" aria-hidden="true">✶</span>Fada</li>
+      <li><span class="simbolo" aria-hidden="true">ϟ</span>Raio</li>
+    </ul>
+  </section>
+</main>
+</body>
+</html>

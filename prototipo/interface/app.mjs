@@ -1,10 +1,15 @@
 import { lerCatalogo, TABELAS } from "../../motor/catalogo/index.mjs";
-import { efetiva, prepararMonstro } from "../../motor/regras/cartas.mjs";
+import { efetiva } from "../../motor/regras/cartas.mjs";
 import { gerador } from "../../simulacao/sorteio.mjs";
 import { avancarIas } from "../partida/ia.mjs";
 import { criarPartida } from "../partida/partida.mjs";
 import { FASES, descrever, nomeJogada } from "./textos.mjs";
 import { arteDaCarta, revelarArteCarregada } from "./imagens.mjs";
+import { iconeCarta } from "./simbolos-carta.mjs";
+import { renderizarCartaMonstro } from "./carta-monstro.mjs";
+import { apresentacaoEvento, destacarEvento } from "./historico.mjs";
+import { renderizarTrilhaEnergia, caminhoEnergia } from "./trilha-energia.mjs";
+import { renderizarDado } from "./dado.mjs";
 
 document.addEventListener("load", revelarArteCarregada, true);
 
@@ -14,9 +19,10 @@ const html = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({
 })[c]);
 const PERFIL = ["Humano", "Agressiva", "Defensiva", "Oportunista"];
 const SIMBOLO = ["●", "▲", "◆", "✦"];
-const TIPO = { Fogo: "▲", Grama: "✿", Água: "●", Rocha: "◆", Inseto: "✦", Normal: "▪",
+const TIPO = { Fogo: "▲", Grama: "✿", Água: "≋", Rocha: "◆", Inseto: "✦", Normal: "▪",
   Noturno: "◐", Psíquico: "◉", Voador: "◈", Fada: "✶", Raio: "ϟ" };
 const SIMBOLO_TRILHA = { Montanha: "▲", Floresta: "✿", Riacho: "≈" };
+const CLASSE_TRILHA = { Montanha: "montanha", Floresta: "floresta", Riacho: "riacho" };
 
 let catalogo;
 let partida;
@@ -45,14 +51,43 @@ async function apresentarEventos(antes, eventos, token) {
   palco.className = "sequencia-combate";
   palco.setAttribute("aria-label", "Resolução das ações");
   palco.innerHTML = `<div class="sequencia-cabecalho"><span>Resolução</span><button type="button" class="botao-secundario" data-pular>Pular animação</button></div>
-    <div class="sequencia-lutadores"></div><div class="sequencia-evento" role="status" aria-live="polite"></div>`;
+    <div class="sequencia-evento" role="status" aria-live="polite"></div>`;
   $("area-jogo").append(palco);
-  const lutadores = palco.querySelector(".sequencia-lutadores");
-  for (const [id, e] of Object.entries(energia)) {
-    lutadores.insertAdjacentHTML("beforeend", `<div class="sequencia-lutador" data-jogador="${id}">
-      <strong>${html(e.nome)}</strong><span class="sequencia-energia">${e.atual} / ${e.maxima}</span>
-      <div class="sequencia-trilho"><span style="width:${100 * e.atual / e.maxima}%"></span></div></div>`);
-  }
+  const combatentes = $("area-jogo").querySelector(".combatentes");
+  if (combatentes && participantes) combatentes.scrollIntoView({ block: "center", behavior: reduzido ? "instant" : "smooth" });
+  const atualizarTrilha = (alteracao = null) => {
+    let trilha = combatentes?.querySelector(".trilha-energia");
+    if (!trilha) return 0;
+    const cores = ["azul", "vermelho"];
+    const posicoes = Object.fromEntries(cores.map(cor => [cor, trilha.querySelector(`.energia-marcadores .energia-cubo-${cor}`)?.getBoundingClientRect()]));
+    trilha.outerHTML = renderizarTrilhaEnergia(Object.entries(energia).map(([id, e]) => ({ nome: e.nome, energia: e.atual, maxima: e.maxima, seu: Number(id) === 0 })));
+    trilha = combatentes.querySelector(".trilha-energia");
+    if (reduzido || !alteracao) return 0;
+    let duracaoMaxima = 0;
+    for (const cor of cores) {
+      const cubo = trilha.querySelector(`.energia-marcadores .energia-cubo-${cor}`);
+      const anterior = posicoes[cor];
+      if (!cubo || !anterior) continue;
+      const atual = cubo.getBoundingClientRect();
+      const x = anterior.left - atual.left, y = anterior.top - atual.top;
+      if (!x && !y) continue;
+      const transformacao = getComputedStyle(cubo).transform;
+      const caminho = cor === alteracao.cor ? caminhoEnergia(alteracao.antes, alteracao.depois) : [];
+      const quadros = [{ transform: `translate(${x}px, ${y}px) ${transformacao}` }];
+      for (const valor of caminho.slice(1, -1)) {
+        const casa = trilha.querySelector(`[data-energia="${valor}"]`).getBoundingClientRect();
+        const dx = casa.left + casa.width / 2 - (atual.left + atual.width / 2);
+        const dy = casa.top + casa.height / 2 - (atual.top + atual.height / 2);
+        quadros.push({ transform: `translate(${dx}px, ${dy}px) ${transformacao}` });
+      }
+      quadros.push({ transform: transformacao });
+      const duracao = (quadros.length - 1) * 180;
+      duracaoMaxima = Math.max(duracaoMaxima, duracao);
+      cubo.animate(quadros, { duration: duracao, easing: "linear" });
+    }
+    return duracaoMaxima;
+  };
+  atualizarTrilha();
   let pular = false;
   palco.querySelector("[data-pular]").addEventListener("click", () => { pular = true; });
   const eventoEl = palco.querySelector(".sequencia-evento");
@@ -60,31 +95,32 @@ async function apresentarEventos(antes, eventos, token) {
     for (const e of relevantes) {
       if (token !== versao || pular) break;
       const mensagem = descrever(e, antes, catalogo);
+      let duracaoMovimento = 0;
       if (e.tipo === "rolagem" || e.tipo === "dado-captura") {
-        eventoEl.innerHTML = `<span class="dado-animado" aria-hidden="true">⚄</span><span>Rolando o dado…</span>`;
-        await esperar(reduzido ? 80 : 700);
+        eventoEl.innerHTML = `${renderizarDado(e.valor)}<span class="dado-mensagem">Rolando o dado…</span>`;
+        await esperar(reduzido ? 80 : 1500);
         if (token !== versao || pular) break;
-        eventoEl.querySelector(".dado-animado").textContent = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"][e.valor - 1];
-        eventoEl.querySelector(".dado-animado").classList.add("dado-revelado");
-        eventoEl.querySelector("span:last-child").textContent = mensagem;
+        eventoEl.querySelector(".dado-mensagem").textContent = mensagem;
       } else if (e.tipo === "fim-da-rodada") {
         const derrotados = Object.entries(energia).filter(([, valor]) => valor.atual <= 0);
-        for (const [id] of derrotados) lutadores.querySelector(`[data-jogador="${id}"]`)?.classList.add("nocauteado");
+        for (const [id] of derrotados) combatentes?.querySelector(`[data-jogador="${id}"] .carta-monstro`)?.classList.add("carta-nocauteada");
         eventoEl.innerHTML = derrotados.length ? '<strong class="ko">NOCAUTE!</strong>' : "";
       } else {
         eventoEl.textContent = mensagem ?? "";
         if ((e.tipo === "dano" || e.tipo === "cura") && energia[e.jogador]) {
           const alvo = energia[e.jogador];
+          const energiaAnterior = alvo.atual;
           alvo.atual = Math.max(0, Math.min(alvo.maxima, alvo.atual + (e.tipo === "cura" ? e.valor : -e.valor)));
-          const card = lutadores.querySelector(`[data-jogador="${e.jogador}"]`);
-          card.querySelector(".sequencia-energia").textContent = `${alvo.atual} / ${alvo.maxima}`;
-          card.querySelector(".sequencia-trilho span").style.width = `${100 * alvo.atual / alvo.maxima}%`;
-          card.classList.remove("recebeu-dano", "recebeu-cura");
-          void card.offsetWidth;
-          card.classList.add(e.tipo === "dano" ? "recebeu-dano" : "recebeu-cura");
+          const card = combatentes?.querySelector(`[data-jogador="${e.jogador}"]`);
+          duracaoMovimento = atualizarTrilha({ cor: e.jogador === 0 ? "azul" : "vermelho", antes: energiaAnterior, depois: alvo.atual });
+          if (card) {
+            card.classList.remove("recebeu-dano", "recebeu-cura");
+            void card.offsetWidth;
+            card.classList.add(e.tipo === "dano" ? "recebeu-dano" : "recebeu-cura");
+          }
         }
       }
-      await esperar(reduzido ? 80 : e.tipo === "fim-da-rodada" ? 1300 : 650);
+      await esperar(reduzido ? 80 : Math.max(duracaoMovimento, e.tipo === "fim-da-rodada" ? 1300 : 900));
     }
   } finally {
     palco.remove();
@@ -100,6 +136,18 @@ async function executarAcao(acao, token) {
   await apresentarEventos(antes, eventos, token);
   if (token !== versao || !partida) return false;
   render();
+  for (const evento of eventos.filter(e => e.tipo === "item-comprado" && e.jogador === 0)) {
+    const item = catalogo.itens.get(evento.itemId);
+    if (!item) continue;
+    $("item-recebido-nome").textContent = item.nome;
+    $("item-recebido-efeito").textContent = item.efeito;
+    $("item-recebido-arte").innerHTML = `<span class="item-recebido-simbolo">◆</span>${arteDaCarta(item)}`;
+    const modal = $("item-recebido");
+    const fechado = new Promise(resolve => modal.addEventListener("close", resolve, { once: true }));
+    modal.showModal();
+    await fechado;
+    if (token !== versao || !partida) return false;
+  }
   return true;
 }
 
@@ -109,7 +157,11 @@ function avisar(mensagem) {
 }
 
 function tipos(monstro) {
-  return monstro.tipos.map(t => `<span class="tipo tipo-${html(t)}"><span aria-hidden="true">${TIPO[t] ?? "•"}</span> ${html(t)}</span>`).join(" ");
+  return monstro.tipos.map(t => `<span class="tipo tipo-${html(t)}">${simboloTipo(t)} ${html(t)}</span>`).join(" ");
+}
+
+function simboloTipo(tipo) {
+  return tipo === "Água" ? iconeCarta("agua") : `<span class="simbolo-elemento" aria-hidden="true">${TIPO[tipo] ?? "•"}</span>`;
 }
 
 function atributos(m) {
@@ -127,14 +179,105 @@ function opcaoDoJogador(opcao, titulo, corpo, classe = "") {
 }
 
 function cartaMonstro(opcao, m, equipe) {
-  const pontos = equipe ? `<span class="carta-texto">Melhorias aplicadas · ${equipe.melhorias}</span>` : "";
-  const passos = m.melhorias.map(
-    e => e.tipo === "evolucao" ? `Evolui para ${catalogo.monstros.get(e.id).nome}` : catalogo.habilidades.get(e.id).nome,
-  );
-  return opcaoDoJogador(opcao, m.nome, `${arteDaCarta(m)}${m.descricao ? `<span class="carta-descricao">${html(m.descricao)}</span>` : ""}${resumoMonstro(m)}${pontos}
-    ${passos.length ? `<span class="carta-texto">Melhorias desta forma · ${html(passos.join(" · "))}</span>` : ""}
-    ${m.descricaoPassiva ? `<span class="carta-texto">${html(m.descricaoPassiva)}</span>` : ""}`, "carta-monstro");
+  return renderizarCartaMonstro(opcao, m, equipe, catalogo);
 }
+
+const tooltipMonstro = document.createElement("div");
+tooltipMonstro.id = "tooltip-monstro";
+tooltipMonstro.className = "tooltip-monstro";
+tooltipMonstro.setAttribute("role", "tooltip");
+tooltipMonstro.hidden = true;
+document.body.append(tooltipMonstro);
+let cartaComTooltip = null;
+let fecharTooltip;
+let abrirTooltip;
+let tooltipSuspenso = false;
+
+function posicionarTooltip(carta) {
+  const caixa = carta.getBoundingClientRect();
+  const margem = 12;
+  const largura = tooltipMonstro.offsetWidth;
+  const altura = tooltipMonstro.offsetHeight;
+  let esquerda = caixa.right + margem;
+  if (esquerda + largura > window.innerWidth - margem) esquerda = caixa.left - largura - margem;
+  if (esquerda < margem) esquerda = Math.max(margem, Math.min(window.innerWidth - largura - margem, caixa.left));
+  const topo = Math.max(margem, Math.min(caixa.top, window.innerHeight - altura - margem));
+  tooltipMonstro.style.left = `${esquerda}px`;
+  tooltipMonstro.style.top = `${topo}px`;
+}
+
+function mostrarTooltip(carta) {
+  clearTimeout(abrirTooltip);
+  if (tooltipSuspenso || animando) return;
+  clearTimeout(fecharTooltip);
+  const detalhes = carta.querySelector(".monstro-detalhes");
+  if (!detalhes?.textContent.trim()) return;
+  if (cartaComTooltip && cartaComTooltip !== carta) cartaComTooltip.removeAttribute("aria-describedby");
+  cartaComTooltip = carta;
+  tooltipMonstro.innerHTML = detalhes.innerHTML;
+  tooltipMonstro.hidden = false;
+  carta.setAttribute("aria-describedby", tooltipMonstro.id);
+  posicionarTooltip(carta);
+}
+
+function esconderTooltip(carta) {
+  if (cartaComTooltip !== carta) return;
+  carta.removeAttribute("aria-describedby");
+  cartaComTooltip = null;
+  tooltipMonstro.hidden = true;
+}
+
+document.addEventListener("pointerover", evento => {
+  if (evento.pointerType === "touch") return;
+  const carta = evento.target.closest(".carta-monstro");
+  if (carta && !carta.contains(evento.relatedTarget)) {
+    clearTimeout(abrirTooltip);
+    if (cartaComTooltip && cartaComTooltip !== carta) esconderTooltip(cartaComTooltip);
+    abrirTooltip = setTimeout(() => {
+      if (carta.isConnected && carta.matches(":hover")) mostrarTooltip(carta);
+    }, 600);
+  }
+});
+document.addEventListener("pointermove", evento => {
+  if (evento.pointerType === "touch" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const carta = evento.target.closest(".carta-monstro");
+  if (!carta) return;
+  const caixa = carta.getBoundingClientRect();
+  const x = Math.max(-1, Math.min(1, (evento.clientX - caixa.left) / caixa.width * 2 - 1));
+  const y = Math.max(-1, Math.min(1, (evento.clientY - caixa.top) / caixa.height * 2 - 1));
+  carta.style.setProperty("--giro-x", `${-y * 10}deg`);
+  carta.style.setProperty("--giro-y", `${x * 10}deg`);
+  carta.style.setProperty("--deslocamento-x", `${x * 4}px`);
+  carta.style.setProperty("--deslocamento-y", `${y * 4}px`);
+});
+document.addEventListener("pointerout", evento => {
+  const carta = evento.target.closest(".carta-monstro");
+  if (carta && !carta.contains(evento.relatedTarget)) {
+    clearTimeout(abrirTooltip);
+    for (const propriedade of ["--giro-x", "--giro-y", "--deslocamento-x", "--deslocamento-y"]) carta.style.removeProperty(propriedade);
+    if (document.activeElement !== carta) fecharTooltip = setTimeout(() => esconderTooltip(carta), 250);
+  }
+});
+tooltipMonstro.addEventListener("pointerenter", () => clearTimeout(fecharTooltip));
+tooltipMonstro.addEventListener("pointerleave", () => {
+  if (cartaComTooltip && document.activeElement !== cartaComTooltip) esconderTooltip(cartaComTooltip);
+});
+document.addEventListener("focusin", evento => {
+  const carta = evento.target.closest(".carta-monstro");
+  if (carta && carta.matches(":focus-visible")) mostrarTooltip(carta);
+});
+document.addEventListener("focusout", evento => {
+  const carta = evento.target.closest(".carta-monstro");
+  if (carta && !carta.matches(":hover")) esconderTooltip(carta);
+});
+document.addEventListener("keydown", evento => {
+  if (evento.key === "Escape") {
+    clearTimeout(abrirTooltip);
+    if (cartaComTooltip) esconderTooltip(cartaComTooltip);
+  }
+});
+window.addEventListener("scroll", () => { if (cartaComTooltip) posicionarTooltip(cartaComTooltip); }, true);
+window.addEventListener("resize", () => { if (cartaComTooltip) posicionarTooltip(cartaComTooltip); });
 
 function escolhas(visao) {
   const p = visao.participantes[0];
@@ -155,8 +298,10 @@ function escolhas(visao) {
     if (tipo === "trilha") {
       const { restantes } = visao.trilhas.find(t => t.trilha === valor);
       const tiposDaTrilha = [...new Set([...catalogo.monstros.values()].filter(m => m.trilha === valor).flatMap(m => m.tipos))];
-      return opcaoDoJogador(opcao, valor, `<span aria-hidden="true" class="terreno">${SIMBOLO_TRILHA[valor]}</span>
-        <span class="carta-texto">${html(tiposDaTrilha.join(" · "))}</span><span class="destaque">${restantes} cartas</span>`, "carta-trilha");
+      return `<button type="button" class="carta carta-trilha trilha-${CLASSE_TRILHA[valor]}" data-acao="${html(opcao.id)}">
+        <span class="trilha-imagem" aria-hidden="true"></span>
+        <span class="trilha-conteudo"><span class="trilha-cabecalho"><span class="carta-nome">${html(valor)}</span><span class="terreno" aria-hidden="true">${SIMBOLO_TRILHA[valor]}</span></span>
+        <span class="carta-texto">${html(tiposDaTrilha.join(" · "))}</span><span class="destaque">${restantes} cartas</span></span></button>`;
     }
     if (tipo === "carta") {
       const h = catalogo.habilidades.get(valor);
@@ -200,40 +345,19 @@ function renderPlacar(visao) {
   }).join("");
 }
 
-function renderEquipe(visao) {
-  const p = visao.participantes[0];
-  const equipe = p.equipe.map(m => {
-    const forma = catalogo.monstros.get(m.formaId);
-    const disponiveis = prepararMonstro(catalogo, m.monstroId, m.melhorias).cartas;
-    return `<li><details><summary><strong>${html(forma.nome)}</strong>
-      <span class="classe">${m.melhorias} melhoria(s)</span></summary>
-      <div class="detalhe-monstro">${arteDaCarta(forma)}${resumoMonstro(forma)}
-        ${forma.descricao ? `<p class="descricao-monstro">${html(forma.descricao)}</p>` : ""}
-        ${forma.descricaoPassiva ? `<p>${html(forma.descricaoPassiva)}</p>` : ""}
-        ${disponiveis.length ? `<p>Habilidades · ${html(disponiveis.map(id => catalogo.habilidades.get(id).nome).join(", "))}</p>` : ""}
-      </div></details></li>`;
-  }).join("");
-  const inventario = [...new Set(p.itens)].map(id =>
-    `<li><strong>${html(catalogo.itens.get(id).nome)}</strong> ×${p.itens.filter(item => item === id).length}</li>`).join("");
-  $("equipe").innerHTML = `<h2>Sua equipe</h2>${equipe ? `<ul class="lista-equipe">${equipe}</ul>` : "<p>Nenhum monstro escolhido.</p>"}
-    <h3>Inventário</h3>${inventario ? `<ul class="lista-itens">${inventario}</ul>` : "<p>Nenhum item.</p>"}`;
-}
-
 function combatente(p, e, seuLado) {
   const m = catalogo.monstros.get(e.monstroId);
-  const fraquezas = html(m.fraquezas.join(", "));
+  const correspondentes = p.equipe.filter(entrada => entrada.formaId === e.monstroId);
+  const equipe = correspondentes.length === 1 ? correspondentes[0] : null;
   const condicoes = e.condicoes.map(id => {
     const c = catalogo.condicoes.get(id);
     return `<span class="condicao" title="${html(c.descricao)}">${arteDaCarta(c, "arte-condicao")} ${html(c.nome)}</span>`;
   }).join("");
-  return `<article class="combatente ${seuLado ? "meu-combatente" : "rival-combatente"}">
-    <span class="rotulo">${p.nome}</span><h3>${html(m.nome)}</h3>${arteDaCarta(m)}<div class="tipos">${tipos(m)}</div>
-    <div class="energia-texto"><span>Energia</span> <b>${e.energia} / ${e.energiaMaxima}</b></div>
-    <progress max="${e.energiaMaxima}" value="${e.energia}" aria-label="Energia de ${html(m.nome)}"></progress>
+  return `<article class="combatente ${seuLado ? "meu-combatente" : "rival-combatente"}" data-jogador="${p.id}">
+    <span class="rotulo">${html(p.nome)}</span>
+    ${cartaMonstro(null, m, equipe)}
     <p class="combatente-meta">Ofensiva ${e.ofensiva} · Defesa ${m.defesa} · Mão ${e.tamanhoMao}</p>
-    <p class="fraqueza">Fraqueza · ${fraquezas}</p>
     ${condicoes ? `<div class="condicoes" aria-label="Condições">${condicoes}</div>` : ""}
-    ${m.descricaoPassiva ? `<details class="passiva"><summary>Passiva</summary><p>${html(m.descricaoPassiva)}</p></details>` : ""}
   </article>`;
 }
 
@@ -291,6 +415,7 @@ function arenaDeCombate(visao) {
   return `${meta}${fichas}
     <div class="combatentes">
       ${combatente(visao.participantes[d.participantes[seu]], d.jogadores[seu], true)}
+      ${renderizarTrilhaEnergia([seu, outro].map(lado => ({ nome: catalogo.monstros.get(d.jogadores[lado].monstroId).nome, energia: d.jogadores[lado].energia, maxima: d.jogadores[lado].energiaMaxima, seu: lado === seu })))}
       ${combatente(rival, d.jogadores[outro], false)}
     </div>${resumoDoTurnoAnterior(visao, d)}${cartasUsadasPeloRival(outro)}
     ${aviso ? `<p class="aviso-turno">${html(aviso)}</p>` : ""}`;
@@ -300,7 +425,7 @@ function renderHistorico(visao) {
   const emDuelo = evento => evento.participantes?.includes(0);
   const eventos = novosEventos.filter(abaHistorico === "duelo" ? emDuelo
     : evento => !evento.participantes || ["duelo-encerrado", "desempate-iniciado"].includes(evento.tipo))
-    .map(e => ({ texto: descrever(e, visao, catalogo), turno: e.turno,
+    .map(e => ({ texto: descrever(e, visao, catalogo), evento: e, turno: e.turno, ...apresentacaoEvento(e, visao.participantes),
       destaque: ["rodada-iniciada", "repetir-rodada", "cartas-reveladas", "duelo-encerrado", "evolucao"].includes(e.tipo) }))
     .filter(e => e.texto).slice(-18).reverse();
   $("historico").innerHTML = `<h2>Histórico</h2>
@@ -308,21 +433,28 @@ function renderHistorico(visao) {
       <button type="button" data-historico="duelo" aria-pressed="${abaHistorico === "duelo"}">Seu duelo</button>
       <button type="button" data-historico="partida" aria-pressed="${abaHistorico === "partida"}">Partida</button>
     </div>${eventos.length ? `<ol class="eventos">${eventos.map(e => `<li class="${e.destaque ? "evento-forte" : ""}">
-      ${e.turno ? `<span class="turno-log" title="Turno ${e.turno}">${e.turno}</span>` : ""}<span>${html(e.texto)}</span></li>`).join("")}</ol>`
+      <span class="evento-icone" aria-hidden="true">${html(e.icone)}</span><span class="evento-corpo"><span class="evento-meta"><span class="evento-categoria">${html(e.rotulo)}</span>${e.turno ? `<span class="turno-log">Turno ${e.turno}</span>` : ""}</span>
+      ${e.jogadores.length ? `<span class="evento-jogadores">${e.jogadores.map(j => `<span class="evento-jogador jogador-${j.id}"><span aria-hidden="true">${SIMBOLO[j.id]}</span> ${html(j.nome)}</span>`).join("")}</span>` : ""}<span class="evento-texto">${destacarEvento(e.texto, e.evento, catalogo)}</span></span></li>`).join("")}</ol>`
       : "<p>As ações aparecerão aqui.</p>"}`;
 }
 
 function render() {
+  clearTimeout(abrirTooltip);
+  tooltipSuspenso = false;
+  if (cartaComTooltip) esconderTooltip(cartaComTooltip);
   const v = partida.observar();
+  document.body.classList.toggle("mao-ativa", v.vez === 0 && v.fase === "combate");
   const combateVisivel = v.duelo?.lado !== undefined;
   if (combateVisivel !== emDueloHumano) {
     emDueloHumano = combateVisivel;
     abaHistorico = combateVisivel ? "duelo" : "partida";
   }
-  novosEventos.push(...partida.acontecimentos(novosEventos.at(-1)?.sequencia ?? 0));
+  const acontecimentos = partida.acontecimentos(novosEventos.at(-1)?.sequencia ?? 0);
+  const ultimaTrilha = acontecimentos.findLast(evento => evento.tipo === "trilha-escolhida" && evento.jogador === 0);
+  if (ultimaTrilha && CLASSE_TRILHA[ultimaTrilha.trilha]) document.body.dataset.trilhaFundo = CLASSE_TRILHA[ultimaTrilha.trilha];
+  novosEventos.push(...acontecimentos);
   if (novosEventos.length > 1000) novosEventos = novosEventos.slice(-1000);
   renderPlacar(v);
-  renderEquipe(v);
   renderHistorico(v);
   const rotulo = v.emDesempate ? "Desempate" : `Ciclo ${v.ciclo} de 3`;
   const cabecalho = `<div class="etapa"><span>${rotulo}</span><span>Semente ${semente}</span></div>`;
@@ -339,7 +471,10 @@ function render() {
     [, titulo, detalhe] = fase;
     if (v.fase === "sorte-captura") detalhe = `Você tirou ${v.captura.rolagem}. ${detalhe}`;
     if (v.fase === "melhoria" && v.motivoMelhoria === "duelo") detalhe = `Você ganhou o duelo. ${detalhe}`;
-    corpo = `<div class="escolhas">${escolhas(v)}</div>`;
+    const opcoesDeMonstro = v.opcoes.some(opcao => ["inicial", "captura", "melhoria", "alvo-item", "combatente", "dispensar"].includes(opcao.tipo));
+    corpo = v.fase === "combate"
+      ? `<section class="mao-combate" aria-label="Sua mão de cartas"><div class="mao-combate-cartas">${escolhas(v)}</div></section>`
+      : `<div class="escolhas${opcoesDeMonstro ? " escolhas-monstros" : ""}">${escolhas(v)}</div>`;
   } else {
     titulo = `${v.participantes[v.vez].nome} está jogando`;
     detalhe = FASES[v.fase]?.[0] ?? "";
@@ -373,6 +508,8 @@ function voltarAoInicio() {
   versao++;
   animando = false;
   partida = null;
+  document.body.dataset.trilhaFundo = "floresta";
+  document.body.classList.remove("mao-ativa");
   $("partida").hidden = true;
   $("entrada").hidden = false;
   $("nova-partida").hidden = true;
@@ -394,6 +531,7 @@ $("configuracao").addEventListener("submit", evento => {
     partida = criarPartida({ catalogo, rng: gerador(semente) });
     rngIa = gerador(semente ^ 0x6A09E667);
     novosEventos = [];
+    document.body.dataset.trilhaFundo = "floresta";
     abaHistorico = "partida";
     emDueloHumano = false;
     $("entrada").hidden = true;
@@ -415,6 +553,10 @@ $("area-jogo").addEventListener("click", async evento => {
     return;
   }
   if (animando || partida.vez !== 0) return;
+  tooltipSuspenso = true;
+  clearTimeout(abrirTooltip);
+  clearTimeout(fecharTooltip);
+  if (cartaComTooltip) esconderTooltip(cartaComTooltip);
   try {
     const token = versao;
     if (!await executarAcao(() => partida.agir(0, botao.dataset.acao), token)) return;
@@ -422,6 +564,7 @@ $("area-jogo").addEventListener("click", async evento => {
     if (partida.vez === 0 || partida.vez === null) $("titulo-fase")?.focus({ preventScroll: true });
     moverIas(versao);
   } catch (erro) {
+    tooltipSuspenso = false;
     avisar(erro.message);
   }
 });

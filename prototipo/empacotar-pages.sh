@@ -8,7 +8,8 @@ if [[ -e "$destino" ]] && [[ -n "$(ls -A -- "$destino")" ]]; then
 fi
 
 mkdir -p -- "$destino"/{prototipo,motor/catalogo,motor/regras,simulacao,cartas}
-cp -R -- prototipo/{index.html,estilo.css,interface,partida} "$destino/prototipo/"
+cp -R -- prototipo/{index.html,estilo.css,enquadramentos.css,interface,partida} "$destino/prototipo/"
+cp -R -- prototipo/trilhas "$destino/prototipo/"
 cp -- motor/catalogo/{index,csv}.mjs "$destino/motor/catalogo/"
 cp -- motor/regras/{cartas,efeitos,rodada}.mjs "$destino/motor/regras/"
 cp -- simulacao/{sorteio,estrategia}.mjs "$destino/simulacao/"

@@ -6,8 +6,14 @@
     <meta name="theme-color" content="#101722">
     <title>Catch All · Mesa de jogo</title>
     <link rel="stylesheet" href="./estilo.css">
+    <link rel="stylesheet" href="./enquadramentos.css">
   </head>
-  <body>
+  <body data-trilha-fundo="floresta">
+    <div class="fundos-trilha" aria-hidden="true">
+      <div class="fundo-trilha fundo-floresta"></div>
+      <div class="fundo-trilha fundo-montanha"></div>
+      <div class="fundo-trilha fundo-riacho"></div>
+    </div>
     <header class="cabecalho">
       <div class="marca"><span class="marca-icone" aria-hidden="true">✦</span><h1>Catch <em>All</em></h1></div>
       <div class="cabecalho-acoes">
@@ -40,8 +46,7 @@
         <section id="placar" class="placar" aria-label="Placar da partida"></section>
         <div class="mesa">
           <section id="area-jogo" class="painel arena" aria-label="Mesa de jogo"></section>
-          <aside class="lateral" aria-label="Equipe e histórico">
-            <section id="equipe" class="painel equipe" aria-label="Sua equipe"></section>
+          <aside class="lateral" aria-label="Histórico">
             <section id="historico" class="painel historico" aria-label="Histórico da partida"></section>
           </aside>
         </div>
@@ -49,6 +54,16 @@
       <p id="aviso" class="aviso" role="alert" hidden></p>
       <p id="fase-anunciada" class="sr" aria-live="polite"></p>
     </main>
+    <dialog id="item-recebido" class="item-recebido" aria-labelledby="item-recebido-titulo" aria-describedby="item-recebido-efeito">
+      <div class="item-recebido-conteudo">
+        <span class="item-recebido-rotulo">✦ Recompensa ✦</span>
+        <h2 id="item-recebido-titulo">Você recebeu um item!</h2>
+        <div id="item-recebido-arte" class="item-recebido-arte" aria-hidden="true"></div>
+        <h3 id="item-recebido-nome"></h3>
+        <p id="item-recebido-efeito"></p>
+        <form method="dialog"><button type="submit" class="botao-primario">Continuar</button></form>
+      </div>
+    </dialog>
     <dialog id="regras">
       <form method="dialog"><button class="botao-secundario fechar" type="submit">Fechar</button></form>
       <h2>Como jogar</h2>

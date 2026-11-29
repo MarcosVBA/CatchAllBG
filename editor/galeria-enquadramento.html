@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cartas do protótipo</title>
+  <link rel="stylesheet" href="../prototipo/estilo.css">
+  <link rel="stylesheet" href="../prototipo/enquadramentos.css">
+  <style>
+    body { padding: 16px; }
+    .grade-cartas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 24px; }
+    .escala { min-width: 0; }
+    .escala .carta-monstro { cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div id="erro" role="alert"></div>
+  <main class="grade-cartas" id="cartas"></main>
+  <script type="module" src="./galeria-enquadramento.mjs"></script>
+</body>
+</html>
