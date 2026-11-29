@@ -388,7 +388,8 @@ test("Ritmo de Caça ativa após o segundo ataque seguido do rival mesmo se Coro
   turno(rodada, 2, 1);
   const eventos = turno(rodada, 1, 3);
   assert.ok(eventos.some(e => e.tipo === "efeito-ativado" && e.efeito === "Ritmo de Caça"));
-  assert.equal(energias(rodada)[1], antes - 12);
+  const dano = danoSemEfeitos(catalogo.monstros.get(id("Coroâmbar")), catalogo.monstros.get(id("Owlzin")), 4, 0, 6);
+  assert.equal(energias(rodada)[1], antes - dano);
   rodada.conferirDados();
 });
 
@@ -773,12 +774,13 @@ test("Mergulho Restaurador não cura quando é bloqueado integralmente", () => {
 test("Preso não consome nem impede a cura do item Salva Vidas", () => {
   const rodada = jogo(ficha("Lamatim", 1, 1), { ...ficha("Owlzin", 0, 1), itens: [3] }, [3, 3, 3]);
   turno(rodada, 38, 3);
+  rodada.responderReacao(1, false);
   assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(7));
   const antes = energias(rodada)[1];
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 1);
-  rodada.escolherItem(1, 3);
-  const eventos = rodada.escolherCarta(1, 1);
+  rodada.escolherCarta(1, 1);
+  const eventos = rodada.responderReacao(1, true);
   assert.equal(energias(rodada)[1], antes + 4);
   assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(7));
   assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 3));
@@ -804,8 +806,8 @@ test("Salva Vidas nega o dano do ataque sem impedir seus outros efeitos", () => 
   const rodada = jogo(ficha("Jaturru", 2, 1), { ...ficha("Owlzin", 0, 1), itens: [3] }, []);
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 49);
-  rodada.escolherItem(1, 3);
-  const eventos = rodada.escolherCarta(1, 2);
+  rodada.escolherCarta(1, 2);
+  const eventos = rodada.responderReacao(1, true);
   assert.equal(energias(rodada)[1], 30);
   assert.ok(eventos.some(e => e.tipo === "dano-negado" && e.jogador === 1));
   assert.ok(rodada.observar(1).jogadores[1].condicoes.includes(3));
@@ -815,11 +817,12 @@ test("Salva Vidas nega o dano do ataque sem impedir seus outros efeitos", () => 
 test("Esporos distingue a cura do item da cura da passiva Facho na Névoa", () => {
   const rodada = jogo(ficha("Vinhabril", 1, 1), { ...ficha("Lanterno", 0, 1), itens: [3] }, [6, 3]);
   turno(rodada, 35, 3);
+  rodada.responderReacao(1, false);
   const antes = energias(rodada)[1];
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 1);
-  rodada.escolherItem(1, 3);
-  const eventos = rodada.escolherCarta(1, 2);
+  rodada.escolherCarta(1, 2);
+  const eventos = rodada.responderReacao(1, true);
   assert.equal(energias(rodada)[1], antes + 4);
   assert.ok(eventos.some(e => e.tipo === "rolagem" && e.motivo === "Esporos"));
   assert.ok(!rodada.observar(1).jogadores[1].condicoes.includes(4));

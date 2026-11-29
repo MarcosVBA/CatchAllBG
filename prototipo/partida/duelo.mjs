@@ -112,7 +112,7 @@ export function criarDuelo({ catalogo, participantes, vitoriasNecessarias, rng, 
       prepararRodada();
     } else {
       if (!["item", "carta", "reacao"].includes(tipo)) throw new Error("Escolha uma carta ou item.");
-      publicar(tipo === "reacao" ? rodada.responderArmadilha(lado, id === "usar")
+      publicar(tipo === "reacao" ? rodada.responderReacao(lado, id === "usar")
         : tipo === "item" ? rodada.escolherItem(lado, id) : rodada.escolherCarta(lado, id));
     }
     avancar();

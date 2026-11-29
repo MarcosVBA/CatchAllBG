@@ -5,6 +5,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101722">
     <title>Nexoferas · Mesa de jogo</title>
+    <link rel="manifest" href="../manifest.webmanifest">
+    <link rel="icon" type="image/png" sizes="32x32" href="../pwa/icone-32.png?v=2">
+    <link rel="icon" type="image/png" sizes="192x192" href="../pwa/icone-192.png?v=2">
+    <link rel="apple-touch-icon" href="../pwa/icone-180.png">
     <link rel="stylesheet" href="./estilo.css">
     <link rel="stylesheet" href="./enquadramentos.css">
   </head>
@@ -18,6 +22,7 @@
       <div class="marca"><h1><img class="marca-logo" src="./logo-nexoferas.png" alt="Nexoferas"></h1></div>
       <div class="cabecalho-acoes">
         <a class="botao-secundario" href="../catalogo/">Ver cartas</a>
+        <button id="instalar-app" class="botao-secundario" type="button" hidden>Instalar aplicativo</button>
         <button id="abrir-regras" class="botao-secundario" type="button">Como jogar</button>
         <button id="nova-partida" class="botao-secundario" type="button" hidden>Nova partida</button>
       </div>
@@ -117,5 +122,6 @@
       </div>
     </dialog>
     <script type="module" src="./interface/app.mjs"></script>
+    <script type="module" src="./pwa.mjs"></script>
   </body>
 </html>

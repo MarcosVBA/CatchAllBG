@@ -9,7 +9,10 @@ fi
 
 mkdir -p -- "$destino"/{prototipo,motor/catalogo,motor/regras,simulacao,cartas}
 cp -R -- catalogo "$destino/catalogo"
-cp -R -- prototipo/{index.html,estilo.css,enquadramentos.css,logo-nexoferas.png,interface,partida} "$destino/prototipo/"
+cp -- manifest.webmanifest service-worker.js "$destino/"
+mkdir -p -- "$destino/pwa"
+cp -- pwa/icone-{32,180,192,512,mascara-512}.png "$destino/pwa/"
+cp -R -- prototipo/{index.html,estilo.css,enquadramentos.css,logo-nexoferas.png,pwa.mjs,interface,partida} "$destino/prototipo/"
 cp -R -- prototipo/trilhas "$destino/prototipo/"
 cp -- motor/catalogo/{index,csv}.mjs "$destino/motor/catalogo/"
 cp -- motor/regras/{cartas,efeitos,rodada}.mjs "$destino/motor/regras/"
@@ -30,6 +33,7 @@ cat > "$destino/index.html" <<'EOF'
 <head>
   <meta charset="utf-8">
   <meta http-equiv="refresh" content="0; url=./prototipo/">
+  <link rel="icon" type="image/png" sizes="32x32" href="./pwa/icone-32.png?v=2">
   <title>Nexoferas</title>
 </head>
 <body>

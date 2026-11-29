@@ -69,8 +69,29 @@ export function cartasReveladasResolucao(evento, visao, catalogo) {
   return [seu, rival].map(lado => renderizarCartaJogada(evento.escolhas[lado], visao.participantes[evento.participantes[lado]], lado === seu, catalogo));
 }
 
+export function renderizarReacaoItem(visao, catalogo) {
+  const duelo = visao.duelo;
+  const seu = duelo.lado;
+  const rival = 1 - seu;
+  const itemId = duelo.reacaoItem ?? 1;
+  const nome = catalogo.itens.get(itemId).nome;
+  const efeito = itemId === 3 ? "negar o dano do ataque e recuperar até 4 de energia" : "ignorar a habilidade rival";
+  const carta = lado => {
+    const jogador = duelo.participantes[lado];
+    return `<div class="sequencia-carta" data-jogador="${jogador}">${renderizarCartaJogada(duelo.escolhasReveladas[lado], visao.participantes[jogador], lado === seu, catalogo)}</div>`;
+  };
+  return `<section class="sequencia-combate sequencia-reacao" aria-labelledby="reacao-titulo">
+    ${carta(seu)}
+    <div class="sequencia-centro"><div class="sequencia-painel"><div class="sequencia-cabecalho"><span>Resolução</span></div>
+      <div class="sequencia-evento"><span id="reacao-titulo">Usar ${html(nome)} para ${efeito}?</span></div></div>
+      <div class="reacao-botoes"><button type="button" class="botao-primario" data-acao="reacao:usar">Usar ${html(nome)}</button>
+      <button type="button" class="botao-secundario" data-acao="reacao:passar">Não usar</button></div></div>
+    ${carta(rival)}
+  </section>`;
+}
+
 export function opcoesMaoEmEspera(duelo, escolhida) {
   return [...(duelo.mao ?? []).map(id => ({ tipo: "carta", valor: id, id: `carta:${id}` })),
-    ...(duelo.itens ?? []).map(id => ({ tipo: "item", valor: id, id: `item:${id}` }))]
+    ...(duelo.itens ?? []).filter(id => id !== 3).map(id => ({ tipo: "item", valor: id, id: `item:${id}` }))]
     .filter(opcao => opcao.id !== escolhida);
 }

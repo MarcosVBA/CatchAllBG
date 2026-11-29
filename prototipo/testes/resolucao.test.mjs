@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { anunciarRolagem, descreverResolucao, cartasReveladasResolucao, destacarJogadores, opcoesMaoEmEspera } from "../interface/resolucao.mjs";
+import { anunciarRolagem, descreverResolucao, cartasReveladasResolucao, destacarJogadores, opcoesMaoEmEspera, renderizarReacaoItem } from "../interface/resolucao.mjs";
 
 const catalogo = {
   monstros: new Map([[1, { nome: "Krakon" }], [3, { nome: "Owlzin" }]]),
@@ -43,4 +43,22 @@ test("cartas só aparecem na revelação e são ordenadas pelo jogador, incluind
   assert.match(cartas[0], /Você[\s\S]*Super Cura/);
   assert.match(cartas[1], /Brasa[\s\S]*Atacar/);
   assert.equal(descreverResolucao(evento, visao, catalogo), "Brasa escolheu Atacar; Você escolheu Super Cura.");
+});
+
+test("reação mostra cartas reveladas e decisões no painel central", () => {
+  const dados = { ...catalogo, itens: new Map([[1, { nome: "Armadilha Paralisante" }]]) };
+  const partida = { ...visao, duelo: { ...visao.duelo, lado: 1, escolhasReveladas: [{ carta: 1 }, { carta: 1 }] } };
+  const painel = renderizarReacaoItem(partida, dados);
+  assert.match(painel, /class="sequencia-combate sequencia-reacao"/);
+  assert.match(painel, /data-jogador="0"[\s\S]*Você[\s\S]*data-acao="reacao:usar"[\s\S]*data-acao="reacao:passar"[\s\S]*data-jogador="1"[\s\S]*Brasa/);
+  assert.match(painel, /Usar Armadilha Paralisante/);
+});
+
+test("painel de reação identifica o Escudo e explica seu efeito", () => {
+  const dados = { ...catalogo, itens: new Map([[3, { nome: "Escudo Instantâneo" }]]) };
+  const partida = { ...visao, duelo: { ...visao.duelo, lado: 1, reacaoItem: 3, escolhasReveladas: [{ carta: 1 }, { carta: 1 }] } };
+  const painel = renderizarReacaoItem(partida, dados);
+  assert.match(painel, /Usar Escudo Instantâneo para negar o dano do ataque e recuperar até 4 de energia/);
+  assert.match(painel, /data-acao="reacao:usar"/);
+  assert.match(painel, /data-acao="reacao:passar"/);
 });

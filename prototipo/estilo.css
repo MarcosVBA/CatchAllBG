@@ -117,11 +117,6 @@ body:not(.partida-em-andamento) #abrir-regras { display: none; }
 .preparacao-acoes .carta { width: 100%; min-height: 0; }
 .preparacao-itens { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 13rem)); gap: .8rem; margin-top: 1rem; }
 .preparacao-itens:empty { display: none; }
-.reacao-cartas { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 1rem; }
-.reacao-cartas > * { width: min(12rem, 45%); }
-.reacao-acoes { display: flex; align-items: start; gap: 1rem; flex-wrap: wrap; }
-.reacao-acoes > div:first-child { width: min(23rem, 100%); }
-.reacao-item { width: min(12rem, 100%); }
 .opcao-rival { min-width: 0; padding: .85rem; border: 1px solid #53647e; border-radius: .7rem; background: #202d40; }
 .opcao-rival-cabecalho { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .6rem; }
 .opcao-rival-cabecalho h3 { font-size: 1.1rem; }
@@ -372,6 +367,9 @@ body:not(.partida-em-andamento) #abrir-regras { display: none; }
 .sequencia-combate { position: fixed; z-index: 100; top: 50%; left: 50%; transform: translate(-50%, -50%); display: grid; grid-template-columns: minmax(0, 13rem) minmax(0, 21rem) minmax(0, 13rem); align-items: center; justify-content: center; gap: .7rem; width: min(49rem, calc(100vw - 1rem)); max-height: calc(100dvh - 1rem); overflow: visible; }
 .sequencia-combate.sem-cartas { display: block; width: min(21rem, calc(100vw - 2rem)); }
 .sequencia-painel { min-width: 0; padding: .85rem; border: 1px solid #a98752; border-radius: .8rem; background: #0c1727f5; box-shadow: 0 1rem 3rem #000a; }
+.sequencia-centro { min-width: 0; }
+.reacao-botoes { display: flex; justify-content: center; gap: .5rem; margin-top: .6rem; }
+.reacao-botoes button { min-width: 0; }
 .sequencia-carta { min-width: 0; transition: opacity 1.2s ease; }
 .sequencia-combate.cartas-desvanecendo .sequencia-carta { opacity: 0; pointer-events: none; }
 .sequencia-carta .jogada-habilidade.jogada-sua, .sequencia-carta .jogada-habilidade.jogada-rival { gap: 0; padding: 0; border: 0; background: transparent; }
@@ -383,7 +381,7 @@ body:not(.partida-em-andamento) #abrir-regras { display: none; }
 .sequencia-evento .jogador-1, .sequencia-evento .jogador-2, .sequencia-evento .jogador-3 { color: #ff9292; }
 .sequencia-carta .jogada-carta { min-height: 0; }
 .sequencia-carta .carta-habilidade { cursor: default; }
-@media (max-width: 41rem) { .sequencia-combate:not(.sem-cartas) { grid-template-columns: minmax(0, 1fr) minmax(8rem, 1.4fr) minmax(0, 1fr); gap: .25rem; } .sequencia-painel { padding: .5rem; } .sequencia-cabecalho { flex-wrap: wrap; } }
+@media (max-width: 41rem) { .sequencia-combate:not(.sem-cartas) { grid-template-columns: minmax(0, 1fr) minmax(8rem, 1.4fr) minmax(0, 1fr); gap: .25rem; } .sequencia-painel { padding: .5rem; } .sequencia-cabecalho { flex-wrap: wrap; } .reacao-botoes { flex-direction: column; } }
 .arena { position: relative; }
 .sequencia-cabecalho { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--ouro); font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
 .sequencia-evento { container-type: inline-size; min-height: 8rem; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .8rem; text-align: center; overflow-wrap: anywhere; font-size: clamp(1.05rem, 2.5vw, 1.35rem); }

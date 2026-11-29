@@ -307,22 +307,80 @@ test("Armadilha não cancela Super Cura, que é um item e não uma habilidade", 
   assert.equal(rodada.observar(1).armadilhaDisponivel, true);
 });
 
-test("Salva Vidas mantém a cópia sem ataque e nega dano, cura e consome ao ser atacado", () => {
+test("Escudo Instantâneo pode ser usado após revelar um ataque sem gastar a habilidade", () => {
+  const rodada = rodadaComItens([3]);
+  rodada.iniciarTurno();
+  assert.throws(() => rodada.escolherItem(0, 3), /após a revelação/);
+  rodada.escolherCarta(0, 1);
+  rodada.escolherCarta(1, 1);
+  assert.equal(rodada.observar(0).fase, "reacao");
+  assert.equal(rodada.observar(0).reacaoItem, 3);
+  const energia = rodada.observar(0).jogadores.map(j => j.energia);
+  const eventos = rodada.responderReacao(0, true);
+  assert.ok(eventos.some(e => e.tipo === "dano-negado" && e.jogador === 0));
+  assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 3));
+  assert.equal(rodada.observar(0).jogadores[0].energia, energia[0]);
+  assert.ok(rodada.observar(0).jogadores[1].energia < energia[1]);
+  assert.ok(!rodada.observar(0).mao.includes(1));
+});
+
+test("Armadilha cancelando o ataque não oferece nem consome o Escudo", () => {
+  const rodada = rodadaComItens([1, 3]);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 1);
+  rodada.escolherCarta(1, 1);
+  assert.equal(rodada.observar(0).reacaoItem, 1);
+  const eventos = rodada.responderReacao(0, true);
+  assert.notEqual(rodada.observar(0).fase, "reacao");
+  assert.ok(!eventos.some(e => e.tipo === "item-consumido" && e.itemId === 3));
+  assert.ok(rodada.observar(0).itens.includes(3));
+});
+
+test("ao guardar a Armadilha, o Escudo ainda pode ser usado contra o ataque", () => {
+  const rodada = rodadaComItens([1, 3]);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 1);
+  rodada.escolherCarta(1, 1);
+  assert.equal(rodada.observar(0).reacaoItem, 1);
+  rodada.responderReacao(0, false);
+  assert.equal(rodada.observar(0).reacaoItem, 3);
+  const eventos = rodada.responderReacao(0, true);
+  assert.ok(eventos.some(e => e.tipo === "item-consumido" && e.itemId === 3));
+  assert.equal(rodada.observar(0).armadilhaDisponivel, true);
+});
+
+test("Escudo recusado é conservado e só é oferecido contra ataques", () => {
+  const rodada = rodadaComItens([3]);
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 3);
+  rodada.escolherCarta(1, 2);
+  assert.notEqual(rodada.observar(0).fase, "reacao");
+  rodada.iniciarTurno();
+  rodada.escolherCarta(0, 2);
+  rodada.escolherCarta(1, 1);
+  assert.equal(rodada.observar(0).reacaoItem, 3);
+  const eventos = rodada.responderReacao(0, false);
+  assert.ok(!eventos.some(e => e.tipo === "item-consumido"));
+  assert.ok(rodada.observar(0).itens.includes(3));
+});
+
+test("Escudo mantém a cópia sem ataque e nega dano, cura e consome ao ser atacado", () => {
   const rodada = rodadaComItens([3]);
   rodada.iniciarTurno();
   rodada.escolherCarta(0, 3);
   rodada.escolherCarta(1, 1);
+  rodada.responderReacao(0, false);
   const ferido = rodada.observar(0).jogadores[0].energia;
   rodada.iniciarTurno();
-  rodada.escolherItem(0, 3);
   assert.equal(rodada.observar(0).podeEscolher, true);
   rodada.escolherCarta(0, 2);
   const semAtaque = rodada.escolherCarta(1, 2);
   assert.equal(semAtaque.some(e => e.tipo === "item-consumido"), false);
   rodada.iniciarTurno();
-  assert.deepEqual(rodada.observar(0).itens, []);
+  assert.deepEqual(rodada.observar(0).itens, [3]);
   rodada.escolherCarta(0, 1);
-  const bloqueou = rodada.escolherCarta(1, 5);
+  rodada.escolherCarta(1, 5);
+  const bloqueou = rodada.responderReacao(0, true);
   assert.ok(bloqueou.some(e => e.tipo === "dano-negado" && e.itemId === 3));
   assert.ok(bloqueou.some(e => e.tipo === "item-consumido" && e.itemId === 3));
   const { energia, energiaMaxima } = rodada.observar(0).jogadores[0];

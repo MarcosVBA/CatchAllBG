@@ -11,12 +11,12 @@ import { renderizarCartaMonstro } from "./carta-monstro.mjs";
 import { apresentacaoEvento, destacarEvento } from "./historico.mjs";
 import { renderizarTrilhaEnergia, caminhoEnergia } from "./trilha-energia.mjs";
 import { renderizarDado } from "./dado.mjs";
-import { renderizarJogadas, renderizarCartaJogada } from "./jogadas.mjs";
+import { renderizarJogadas } from "./jogadas.mjs";
 import { renderizarRival } from "./desafios.mjs";
 import { renderizarCartaTreinador } from "./carta-treinador.mjs";
 import { renderizarCartaHabilidade } from "./carta-habilidade.mjs";
 import { renderizarCartaItem } from "./carta-item.mjs";
-import { anunciarRolagem, descreverResolucao, cartasReveladasResolucao, destacarJogadores, opcoesMaoEmEspera } from "./resolucao.mjs";
+import { anunciarRolagem, descreverResolucao, cartasReveladasResolucao, destacarJogadores, opcoesMaoEmEspera, renderizarReacaoItem } from "./resolucao.mjs";
 
 document.addEventListener("load", revelarArteCarregada, true);
 
@@ -404,9 +404,9 @@ function escolhas(visao) {
   }).join("");
 }
 
-function armadilhaNaMao(visao) {
-  return visao.duelo?.armadilhaDisponivel
-    ? `<div class="item-em-espera">${renderizarCartaItem(null, catalogo.itens.get(1))}<span class="item-momento">Usar após a revelação</span></div>` : "";
+function itensDeReacaoNaMao(visao) {
+  const itens = [...(visao.duelo?.armadilhaDisponivel ? [1] : []), ...(visao.duelo?.itens?.includes(3) ? [3] : [])];
+  return itens.map(id => `<div class="item-em-espera">${renderizarCartaItem(null, catalogo.itens.get(id))}<span class="item-momento">Usar após a revelação</span></div>`).join("");
 }
 
 function renderPlacar(visao) {
@@ -506,7 +506,7 @@ function render() {
   tooltipSuspenso = false;
   if (cartaComTooltip) esconderTooltip(cartaComTooltip);
   const v = partida.observar();
-  const maoVisivel = v.fase === "combate" && v.duelo?.lado !== undefined && v.duelo.fase !== "reacao";
+  const maoVisivel = v.fase === "combate" && v.duelo?.lado !== undefined;
   document.body.classList.toggle("mao-ativa", maoVisivel);
   const combateVisivel = v.duelo?.lado !== undefined;
   if (combateVisivel !== emDueloHumano) {
@@ -541,17 +541,18 @@ function render() {
     const fase = FASES[v.fase];
     [, titulo, detalhe] = fase;
     if (v.fase === "combate" && v.duelo.fase === "reacao") {
-      titulo = `Usar ${catalogo.itens.get(1).nome}?`;
-      detalhe = `As habilidades foram reveladas. Use ${catalogo.itens.get(1).nome} para ignorar o efeito da habilidade rival ou continue sem usá-la.`;
+      const item = catalogo.itens.get(v.duelo.reacaoItem);
+      titulo = `Usar ${item.nome}?`;
+      detalhe = v.duelo.reacaoItem === 3 ? "O rival revelou um ataque. Você pode negar o dano e recuperar energia." : "As habilidades foram reveladas. Você pode ignorar o efeito da habilidade rival.";
     }
     if (v.fase === "sorte-captura") detalhe = `Você tirou ${v.captura.rolagem}. ${detalhe}`;
     if (v.fase === "melhoria" && v.motivoMelhoria === "duelo") detalhe = `Você ganhou o duelo. ${detalhe}`;
     const opcoesDeMonstro = v.opcoes.some(opcao => ["inicial", "captura", "melhoria", "alvo-item", "combatente", "dispensar"].includes(opcao.tipo));
     if (v.fase === "combate") escolhaEmEspera = null;
     corpo = v.fase === "combate" && v.duelo.fase === "reacao"
-      ? `<div class="reacao-cartas">${v.duelo.escolhasReveladas.map((escolha, lado) => renderizarCartaJogada(escolha, v.participantes[v.duelo.participantes[lado]], lado === v.duelo.lado, catalogo)).join("")}</div><div class="reacao-acoes"><div>${escolhas({ ...v, opcoes: v.opcoes.filter(opcao => opcao.valor === "passar") })}</div><div class="reacao-item">${escolhas({ ...v, opcoes: v.opcoes.filter(opcao => opcao.valor === "usar") })}</div></div>`
+      ? `${renderizarReacaoItem(v, catalogo)}<section class="mao-combate mao-em-espera" aria-label="Sua mão de cartas, aguardando a resolução"><div class="mao-combate-cartas">${escolhas({ ...v, opcoes: opcoesMaoEmEspera(v.duelo, v.duelo.escolhasReveladas[v.duelo.lado].itemId ? `item:${v.duelo.escolhasReveladas[v.duelo.lado].itemId}` : `carta:${v.duelo.escolhasReveladas[v.duelo.lado].carta}`) })}${itensDeReacaoNaMao(v)}</div></section>`
       : v.fase === "combate"
-      ? `<section class="mao-combate" aria-label="Sua mão de cartas"><div class="mao-combate-cartas">${escolhas(v)}${armadilhaNaMao(v)}</div></section>`
+      ? `<section class="mao-combate" aria-label="Sua mão de cartas"><div class="mao-combate-cartas">${escolhas(v)}${itensDeReacaoNaMao(v)}</div></section>`
       : v.fase === "poscaptura"
       ? `<div class="preparacao-acoes">${escolhas({ ...v, opcoes: v.opcoes.filter(opcao => opcao.tipo === "continuar") })}</div>
         <div class="preparacao-itens" aria-label="Itens de preparação">${escolhas({ ...v, opcoes: v.opcoes.filter(opcao => opcao.tipo === "preparacao") })}</div>`
@@ -561,7 +562,7 @@ function render() {
     detalhe = FASES[v.fase]?.[0] ?? "";
     if (maoVisivel) {
       const opcoesMao = opcoesMaoEmEspera(v.duelo, escolhaEmEspera);
-      corpo = `<section class="mao-combate mao-em-espera" aria-label="Sua mão de cartas, aguardando o rival"><div class="mao-combate-cartas">${opcoesMao.length ? escolhas({ ...v, opcoes: opcoesMao }) : v.duelo.armadilhaDisponivel ? "" : '<span class="mao-vazia">Nenhuma carta disponível nesta mão.</span>'}${armadilhaNaMao(v)}</div></section>`;
+      corpo = `<section class="mao-combate mao-em-espera" aria-label="Sua mão de cartas, aguardando o rival"><div class="mao-combate-cartas">${opcoesMao.length ? escolhas({ ...v, opcoes: opcoesMao }) : v.duelo.armadilhaDisponivel ? "" : '<span class="mao-vazia">Nenhuma carta disponível nesta mão.</span>'}${itensDeReacaoNaMao(v)}</div></section>`;
     }
   }
   $("area-jogo").innerHTML = `${cabecalho}<div class="arena-titulo"><h2 tabindex="-1" id="titulo-fase">${html(titulo)}</h2>
@@ -585,7 +586,7 @@ function moverIas(token) {
       const visao = partida.observar();
       const limite = visao.duelo?.lado !== undefined ? 1 : 24;
       if (!await executarAcao(() => avancarIas(partida, catalogo, rngIa, limite), token)) return;
-      if (partida.vez === 0 || partida.vez === null) $("titulo-fase")?.focus({ preventScroll: true });
+      if (partida.vez === 0 || partida.vez === null) ($("area-jogo").querySelector('.sequencia-reacao [data-acao="reacao:usar"]') ?? $("titulo-fase"))?.focus({ preventScroll: true });
       else moverIas(token);
     } catch (erro) {
       avisar(`A partida foi interrompida. ${erro.message}`);
@@ -677,7 +678,7 @@ $("area-jogo").addEventListener("click", async evento => {
     voltarAoInicio();
     return;
   }
-  if (animando || partida.vez !== 0) return;
+  if (animando || partida.vez !== 0 || botao.closest(".mao-em-espera")) return;
   tooltipSuspenso = true;
   clearTimeout(abrirTooltip);
   clearTimeout(fecharTooltip);
@@ -692,7 +693,7 @@ $("area-jogo").addEventListener("click", async evento => {
     }
     if (!await executarAcao(() => partida.agir(0, botao.dataset.acao), token)) return;
     avisar("");
-    if (partida.vez === 0 || partida.vez === null) $("titulo-fase")?.focus({ preventScroll: true });
+    if (partida.vez === 0 || partida.vez === null) ($("area-jogo").querySelector('.sequencia-reacao [data-acao="reacao:usar"]') ?? $("titulo-fase"))?.focus({ preventScroll: true });
     moverIas(versao);
   } catch (erro) {
     escolhaEmEspera = null;

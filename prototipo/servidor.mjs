@@ -9,8 +9,9 @@ if (!Number.isInteger(porta) || porta < 0 || porta > 65535) throw new RangeError
 const raiz = new URL("../", import.meta.url);
 const prototipo = "/prototipo/";
 const publicos = [
+  /^\/(?:manifest\.webmanifest|service-worker\.js|pwa\/icone-(?:32|180|192|512|mascara-512)\.png)$/,
   /^\/catalogo\/(?:index\.html|catalogo\.css|catalogo\.mjs)$/,
-  /^\/prototipo\/(index\.html|estilo\.css|enquadramentos\.css|logo-nexoferas\.png|(?:interface|partida)\/[a-z-]+\.mjs)$/,
+  /^\/prototipo\/(index\.html|estilo\.css|enquadramentos\.css|logo-nexoferas\.png|pwa\.mjs|(?:interface|partida)\/[a-z-]+\.mjs)$/,
   /^\/editor\/(?:enquadramento|galeria-enquadramento)\.(?:html|mjs)$/,
   /^\/cartas\/todas-monstros\.html$/,
   /^\/prototipo\/trilhas\/(?:montanha|floresta|riacho)\.png$/,
@@ -19,7 +20,7 @@ const publicos = [
   /^\/cartas\/(?:monstros|habilidades|condicoes|treinadores|itens)\.csv$/,
   /^\/imagens\/(?:monstros|habilidades|condicoes|treinadores|itens)\/\d+\.png$/,
 ];
-const mime = { html: "text/html", css: "text/css", mjs: "text/javascript", csv: "text/csv", png: "image/png" };
+const mime = { html: "text/html", css: "text/css", js: "text/javascript", mjs: "text/javascript", csv: "text/csv", png: "image/png", webmanifest: "application/manifest+json" };
 const caminhoEnquadramentos = new URL("./enquadramentos.css", import.meta.url);
 const idsMonstros = new Set((await carregarCartas()).filter(carta => carta.categoria === "monstros").map(carta => carta.id));
 let filaGravacao = Promise.resolve();

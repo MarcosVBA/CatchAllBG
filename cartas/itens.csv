@@ -1,6 +1,6 @@
 id_item,nome_item,quantidade,uso_unico,momento_uso,efeito,imagem
 1,Armadilha Paralisante,2,sim,Após a revelação,"Após revelar as habilidades, você pode descartar esta carta para ignorar o efeito da habilidade escolhida pelo rival neste turno. Sua habilidade é resolvida normalmente.",itens/1.png
 2,Super Cura,2,sim,Durante o combate,"Recupere toda a energia do seu monstro. Essa carta gasta o seu turno.",itens/2.png
-3,Escudo Instantâneo,2,sim,Durante o combate,"Nege o dano de um ataque inimigo e recupere 4 de vida.",itens/3.png
+3,Escudo Instantâneo,2,sim,Após a revelação,"Após revelar as habilidades, se o rival atacar, você pode negar o dano desse ataque e recuperar até 4 de energia. Não gasta sua ação do turno.",itens/3.png
 4,Mapa da trilha,2,sim,Durante a preparação,"Realize uma captura extra na trilha que desejar. Após a captura, adicione um ponto de melhoria em qualquer monstro.",itens/4.png
 5,Poção de Força,2,sim,,2 pontos de melhoria,itens/5.png

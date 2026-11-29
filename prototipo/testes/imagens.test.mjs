@@ -35,7 +35,8 @@ test("pacote inclui artes finais e não inclui candidatas ou metadados", async (
   try {
     const repo = join(base, "repo"), destino = join(base, "site");
     await mkdir(repo);
-    for (const pasta of ["prototipo", "motor", "simulacao", "cartas", "catalogo"]) await cp(new URL(`../../${pasta}/`, import.meta.url), join(repo, pasta), { recursive: true });
+    for (const pasta of ["prototipo", "motor", "simulacao", "cartas", "catalogo", "pwa"]) await cp(new URL(`../../${pasta}/`, import.meta.url), join(repo, pasta), { recursive: true });
+    for (const arquivo of ["manifest.webmanifest", "service-worker.js"]) await cp(new URL(`../../${arquivo}`, import.meta.url), join(repo, arquivo));
     await mkdir(join(repo, "imagens", "monstros"), { recursive: true });
     await writeFile(join(repo, "imagens", "monstros", "1.png"), "final");
     await writeFile(join(repo, "imagens", "monstros", "1_1.png"), "candidata");
@@ -43,6 +44,9 @@ test("pacote inclui artes finais e não inclui candidatas ou metadados", async (
     await promisify(execFile)("bash", ["prototipo/empacotar-pages.sh", destino], { cwd: repo });
     await access(join(destino, "prototipo", "logo-nexoferas.png"));
     await access(join(destino, "catalogo", "index.html"));
+    await access(join(destino, "manifest.webmanifest"));
+    await access(join(destino, "service-worker.js"));
+    await access(join(destino, "pwa", "icone-512.png"));
     assert.equal(await readFile(join(destino, "imagens", "monstros", "1.png"), "utf8"), "final");
     await assert.rejects(access(join(destino, "imagens", "monstros", "1_1.png")), { code: "ENOENT" });
     await assert.rejects(access(join(destino, "imagens", "monstros", "1.json")), { code: "ENOENT" });

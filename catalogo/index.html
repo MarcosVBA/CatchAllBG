@@ -5,6 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#101722">
   <title>Catálogo de cartas · Nexoferas</title>
+  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="32x32" href="../pwa/icone-32.png?v=2">
+  <link rel="icon" type="image/png" sizes="192x192" href="../pwa/icone-192.png?v=2">
+  <link rel="apple-touch-icon" href="../pwa/icone-180.png">
   <link rel="stylesheet" href="../prototipo/estilo.css">
   <link rel="stylesheet" href="../prototipo/enquadramentos.css">
   <link rel="stylesheet" href="./catalogo.css">
@@ -22,5 +26,6 @@
   </main>
   <dialog id="detalhe" class="catalogo-dialogo" aria-labelledby="detalhe-titulo"><div class="detalhe-conteudo"><div class="detalhe-topo"><h2 id="detalhe-titulo"></h2><form method="dialog"><button type="submit" aria-label="Fechar">×</button></form></div><div class="detalhe-corpo"><div id="detalhe-carta" class="detalhe-carta"></div><div id="detalhe-texto" class="detalhe-texto"></div></div></div></dialog>
   <script type="module" src="./catalogo.mjs"></script>
+  <script type="module" src="../prototipo/pwa.mjs"></script>
 </body>
 </html>

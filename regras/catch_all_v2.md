@@ -151,7 +151,7 @@ Uso único:
 
 - Armadilha Paralisante x2 - Após revelar as habilidades, descarte este item para ignorar o efeito da habilidade escolhida pelo rival neste turno. Sua própria habilidade é resolvida normalmente.
 - Super Cura x2 - Durante o combate, use sua ação do turno para recuperar toda a energia do seu monstro.
-- Escudo Instantâneo x2 - Prepare o item sem gastar a ação do turno. No próximo ataque recebido nesta rodada, negue o dano desse ataque e recupere até 4 de energia; então descarte o item. Se não houver ataque, o item permanece no inventário.
+- Escudo Instantâneo x2 - Após revelar as habilidades, se o rival atacar, use o item sem gastar sua ação para negar o dano desse ataque e recuperar até 4 de energia. Descarte-o quando ativado.
 - Mapa da trilha x2 - Durante a preparação, realize uma captura extra: escolha uma trilha, compre até 3 monstros e tente capturar um deles. Após a captura, adicione um ponto de melhoria em qualquer monstro.
 - Poção de Força x2 - 2 pontos de melhoria
 

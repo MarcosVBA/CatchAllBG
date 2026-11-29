@@ -270,7 +270,7 @@ export function criarPartida({ catalogo, rng, perfisBots = PERFIS_PADRAO, nomesB
       case "combate": {
         const visao = duelo.observar(vez);
         if (visao.fase === "reacao") return [opcao("reacao", "usar"), opcao("reacao", "passar")];
-        return [...visao.mao.map(id => opcao("carta", id)), ...visao.itens.map(id => opcao("item", id))];
+        return [...visao.mao.map(id => opcao("carta", id)), ...visao.itens.filter(id => id !== 3).map(id => opcao("item", id))];
       }
       default: throw new Error(`Fase desconhecida: ${fase}.`);
     }

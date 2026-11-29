@@ -1,0 +1,17 @@
+{
+  "id": "./prototipo/",
+  "name": "Nexoferas",
+  "short_name": "Nexoferas",
+  "description": "Explore trilhas, forme sua equipe e dispute duelos de monstros.",
+  "lang": "pt-BR",
+  "start_url": "./prototipo/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#101722",
+  "theme_color": "#101722",
+  "icons": [
+    { "src": "./pwa/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./pwa/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./pwa/icone-mascara-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
