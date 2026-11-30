@@ -12,6 +12,8 @@ O motor resolve uma rodada entre dois monstros. O [protótipo](../prototipo/READ
 
 Os módulos `regras/` e `catalogo/index.mjs` usam importações relativas e APIs JavaScript que também existem no navegador. Os imports do exemplo partem da raiz do repositório. A aplicação pode buscar os cinco CSVs com `fetch` e passar os textos a `lerCatalogo` na forma `{ monstros, habilidades, condicoes, treinadores, itens }`. Atributos e composição das mãos vêm dos CSVs. Mudanças no efeito de cartas, condições ou passivas exigem atualizar o código das regras e o texto correspondente no catálogo.
 
+Em `habilidades.csv`, a coluna `forca` é de 1 a 5 para ataques e defesas, com valor 3 nas cartas base e de treinador que usam força. As demais deixam o campo vazio. Catálogos antigos sem a coluna usam força 3 para ataques e defesas e são resolvidos com as regras do motor atual.
+
 ```js
 import { lerCatalogo } from "./motor/catalogo/index.mjs";
 import { criarRodada } from "./motor/regras/rodada.mjs";

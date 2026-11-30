@@ -8,7 +8,7 @@ import { executarCandidatas } from "../gerar-candidatas.mjs";
 
 test("CSV aponta para a imagem final de todos os registros e prompt inclui evolução", async () => {
   const cartas = await carregarCartas();
-  assert.equal(cartas.length, 142);
+  assert.equal(cartas.length, 158);
   for (const carta of cartas) assert.equal(carta.dados.imagem, `${carta.categoria}/${carta.id}.png`);
   const evolucao = cartas.find(carta => carta.categoria === "monstros" && carta.id === 2);
   const prompt = montarPrompt("{{categoria}} {{nome}} {{dados}} {{anterior}}", evolucao);

@@ -1,6 +1,7 @@
 import {
-  ATAQUES, BLOQUEIOS, BLOQUEIOS_PARCIAIS, CURAS, efetiva, fraqueza, prepararMonstro, ITENS_COMBATE,
+  ATAQUES, ATAQUES_RAPIDOS, BLOQUEIOS, CONDICOES, CONDICOES_NEGATIVAS, CURAS, efetiva, forcaEfetiva, fraqueza, prepararMonstro, ITENS_COMBATE, utilidadeSemCura,
 } from "../../motor/regras/cartas.mjs";
+import { pontuarUtilidadeDeMonstro } from "../../simulacao/estrategia.mjs";
 
 const TRILHA_PREFERIDA = { agressiva: "Montanha", defensiva: "Floresta", oportunista: "Riacho" };
 const CONDICOES_ATIVAS = new Set([13, 16, 20, 24, 28, 33, 34, 35, 36, 37, 38]);
@@ -22,8 +23,11 @@ function pontuarCombate(opcao, observacao, catalogo, perfil) {
   const efeitoRival = duelo.efeitoRevelado;
   const revelou = duelo.revelada !== null || duelo.itemRevelado !== null;
   const perdida = p.energiaMaxima - p.energia;
-  const esperado = p.ofensiva - alvo.defesa + 3.5 + fraqueza(atacante, alvo);
-  const esperadoDoRival = q.ofensiva - atacante.defesa + 3.5 + fraqueza(alvo, atacante);
+  const forca = forcaEfetiva(catalogo.habilidades, habilidade, p.condicoes);
+  const forcaRival = forcaEfetiva(catalogo.habilidades, efeitoRival, q.condicoes);
+  const bonusDeFraquezaRival = fraqueza(alvo, atacante, p.condicoes);
+  const esperado = p.ofensiva - q.defesa + 3.5 + fraqueza(atacante, alvo, q.condicoes);
+  const esperadoDoRival = q.ofensiva - p.defesa + 3.5 + bonusDeFraquezaRival;
   if (opcao.tipo === "item" && opcao.valor === 2) {
     return perdida / 3 - 2 + (perfil === "defensiva" ? 0.6 : 0) - Number(p.condicoes.includes(4));
   }
@@ -33,18 +37,29 @@ function pontuarCombate(opcao, observacao, catalogo, perfil) {
   }
   if (ATAQUES.has(habilidade)) {
     let peso = 2.1 + esperado * 0.23 + Number(perfil === "agressiva") * 0.65;
-    if (esperado >= q.energia) peso += 1.3 + Number(habilidade === 5) * 0.7;
-    if (revelou && BLOQUEIOS.has(efeitoRival)) peso -= BLOQUEIOS_PARCIAIS.has(efeitoRival) ? 0.8 : [11, 24].includes(habilidade) ? 0.5 : 2.5;
-    if ((habilidade === 52 || [30, 61].includes(habilidade) && typeof efeitoRival === "number") && CURAS.has(efeitoRival)) peso += 0.8;
+    if (esperado >= q.energia) peso += 1.3 + Number(ATAQUES_RAPIDOS.has(habilidade)) * 0.7;
+    if (BLOQUEIOS.has(efeitoRival)) {
+      const preparaFinta = habilidade === 71 && !q.condicoes.includes(CONDICOES.DESEQUILIBRADO);
+      peso -= forca > forcaRival || preparaFinta ? 0.8 : [11, 24].includes(habilidade) ? 0.5 : 2.5;
+    }
+    if (ATAQUES.has(efeitoRival)) {
+      peso += Math.sign(forca - forcaRival) * 0.25;
+      if (habilidade === 72 && !q.condicoes.includes(CONDICOES.DESGASTADO)) peso += 0.5;
+    }
+    if ([30, 61].includes(habilidade) && Number.isInteger(efeitoRival) && CURAS.has(efeitoRival)) peso += 0.8;
+    if (habilidade === 52 && utilidadeSemCura(catalogo.habilidades, efeitoRival)) peso += 0.8;
     if (p.condicoes.includes(2)) peso -= 0.5;
     if (habilidade === 35 && !alvo.inatas.some(id => CURAS.has(id))) peso -= 0.25;
+    if (habilidade === 55 && duelo.renovacoes > 0) peso += 0.45;
     if (CONDICOES_ATIVAS.has(habilidade) && perfil === "oportunista") peso += 0.7;
     return peso;
   }
   if (BLOQUEIOS.has(habilidade)) {
     let peso = 0.8 + esperadoDoRival * 0.18 + Number(perfil === "defensiva") * 0.65;
-    if (BLOQUEIOS_PARCIAIS.has(habilidade)) peso -= esperadoDoRival * 0.09;
-    if (revelou) peso += ATAQUES.has(efeitoRival) ? 2.6 : -2.8;
+    if (ATAQUES.has(efeitoRival)) {
+      const parcial = forca < forcaRival;
+      peso += parcial ? 1.3 : 2.6;
+    } else if (revelou) peso -= 2.8;
     if (p.energia <= esperadoDoRival) peso += 1.3;
     if (habilidade !== 2 && !p.condicoes.includes(7)) peso += 0.45;
     if ([15, 33, 48].includes(habilidade) && !p.condicoes.includes(7)) {
@@ -56,14 +71,22 @@ function pontuarCombate(opcao, observacao, catalogo, perfil) {
     if (habilidade === 48 && revelou && !ATAQUES.has(efeitoRival)) peso += 3;
     return peso;
   }
-  if (habilidade === 19) return revelou ? (BLOQUEIOS.has(efeitoRival) ? 2.3 : -2) : 0.8;
-  if (habilidade === 9 && p.condicoes.some(id => id !== 5)) return 3.1;
+  const utilidade = pontuarUtilidadeDeMonstro(habilidade, p, q, efeitoRival, bonusDeFraquezaRival);
+  if (utilidade !== null) return utilidade - Number([67, 70, 74].includes(habilidade) && p.condicoes.includes(4));
+  if ([9, 64].includes(habilidade) && p.condicoes.some(id => id !== 6 && CONDICOES_NEGATIVAS.has(id))) return 3.1;
+  if (habilidade === 14 || habilidade === 59) {
+    return Math.min(perdida, 4) * 0.75 + Number(perdida >= 3 && BLOQUEIOS.has(efeitoRival)) * 0.8
+      - Number(p.condicoes.includes(4));
+  }
   if (CURAS.has(habilidade)) {
     return Math.min(perdida, 2) * (perfil === "defensiva" ? 1.2 : 0.9)
       - Number(p.condicoes.includes(4));
   }
-  if (habilidade === 13) return q.condicoes.includes(1) ? -1 : perfil === "oportunista" ? 2.9 : 2;
-  if (habilidade === 4 || habilidade === 57) return q.energia > 6 ? 1.7 : 0.4;
+  if (habilidade === 13) {
+    const valorDoIncendio = q.condicoes.includes(1) ? -1 : perfil === "oportunista" ? 2.9 : 2;
+    return valorDoIncendio + Number(BLOQUEIOS.has(efeitoRival)) * 2;
+  }
+  if (habilidade === 4 || habilidade === 57) return q.energia > 6 ? 1.95 + Number(BLOQUEIOS.has(efeitoRival)) * 0.8 : 0.4;
   return -5;
 }
 

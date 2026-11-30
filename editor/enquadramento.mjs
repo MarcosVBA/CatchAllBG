@@ -64,6 +64,19 @@ function selecionar(carta) {
 }
 
 let galeriaPreparada = false;
+function aguardarCartas(doc) {
+  return new Promise((resolve, reject) => {
+    const verificar = () => {
+      const erro = doc.getElementById("erro").textContent;
+      if (erro) { observador.disconnect(); reject(new Error(erro)); }
+      else if (doc.querySelector(".carta")) { observador.disconnect(); resolve(); }
+    };
+    const observador = new MutationObserver(verificar);
+    observador.observe(doc.body, { childList: true, subtree: true, characterData: true });
+    verificar();
+  });
+}
+
 async function prepararGaleria() {
   if (galeriaPreparada) return;
   galeriaPreparada = true;
@@ -72,6 +85,7 @@ async function prepararGaleria() {
     if (!resposta.ok) throw new Error("Não foi possível carregar os ajustes.");
     ajustes = await resposta.json();
     const doc = iframe.contentDocument;
+    await aguardarCartas(doc);
     const estilo = doc.createElement("style");
     estilo.textContent = ".escala{cursor:pointer}.carta.selecionada{outline:4px solid #f2c778;outline-offset:3px}.carta:focus-visible{outline:3px solid #f2c778;outline-offset:5px}";
     doc.head.append(estilo);
@@ -88,7 +102,7 @@ async function prepararGaleria() {
   } catch (erro) { galeriaPreparada = false; status(erro.message, true); }
 }
 iframe.addEventListener("load", prepararGaleria);
-if (iframe.contentDocument?.readyState === "complete" && iframe.contentDocument.querySelector(".carta")) prepararGaleria();
+if (iframe.contentDocument?.readyState === "complete" && iframe.contentDocument.URL === iframe.src) prepararGaleria();
 
 for (const id of controles) $(id).addEventListener("input", atualizar);
 $("redefinir").addEventListener("click", () => {

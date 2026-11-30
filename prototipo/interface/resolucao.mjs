@@ -1,4 +1,4 @@
-import { descrever, nomeJogada } from "./textos.mjs";
+import { descrever, forcasDoBloqueio, nomeJogada } from "./textos.mjs";
 import { renderizarCartaJogada } from "./jogadas.mjs";
 
 const html = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -58,7 +58,7 @@ export function descreverResolucao(evento, visao, catalogo) {
     return `${alvo} perdeu ${evento.valor} de energia${evento.origem && evento.origem !== "dano direto" ? ` por ${evento.origem}` : ""}.`;
   }
   if (evento.tipo === "cura") return `${alvo} recuperou ${evento.valor} de energia.`;
-  if (evento.tipo === "bloqueio") return `${alvo} bloqueou ${evento.parcial ? "parte do ataque" : "o ataque"} de ${nomeJogador(visao, evento.participantes?.find(id => id !== evento.jogador))}.`;
+  if (evento.tipo === "bloqueio") return `${alvo} bloqueou ${evento.parcial ? "parte do ataque" : "o ataque"} de ${nomeJogador(visao, evento.participantes?.find(id => id !== evento.jogador))}${forcasDoBloqueio(evento)}.`;
   return descrever(evento, visao, catalogo);
 }
 

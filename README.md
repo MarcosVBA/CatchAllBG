@@ -16,7 +16,7 @@ Abra [a mesa de jogo](http://127.0.0.1:4178/). Consulte as [decisões do protót
 
 | Diretório | Conteúdo |
 | --- | --- |
-| [regras/](regras/catch_all_v2.md) | Documento de regras vigente, versão 2 |
+| [regras/](regras/catch_all_v2.md) | Regras vigentes e [plano de revisão das habilidades](regras/plano-habilidades.md) |
 | [cartas/](cartas/) | Catálogo de monstros, habilidades, condições, treinadores e itens em CSV |
 | [motor/](motor/README.md) | Leitura do catálogo e regras de combate compartilhadas |
 | [simulacao/](simulacao/README.md) | Cenários, estratégias e comandos para analisar duração e balanceamento |

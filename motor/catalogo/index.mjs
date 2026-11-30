@@ -1,4 +1,4 @@
-import { BASE, CONDICOES_IMPLEMENTADAS, HABILIDADES_IMPLEMENTADAS } from "../regras/cartas.mjs";
+import { ATAQUES, BASE, BLOQUEIOS, CONDICOES, CONDICOES_IMPLEMENTADAS, HABILIDADES_IMPLEMENTADAS } from "../regras/cartas.mjs";
 import { tabelaCsv } from "./csv.mjs";
 
 export const TABELAS = ["monstros", "habilidades", "condicoes", "treinadores", "itens"];
@@ -6,7 +6,7 @@ export const TABELAS = ["monstros", "habilidades", "condicoes", "treinadores", "
 const PASSIVAS = new Set([
   "Rebrotar", "Fio Cortante", "Refração", "Curto-Circuito", "Facho na Névoa", "Faro de Trilha",
   "Desencaixe", "Peso da Laje", "Esporos de Retorno", "Casco de Arrasto", "Ritmo de Caça", "Eco de Margem",
-  "Cascalho em Órbita", "Mergulho Oportuno", "Jardim de Retorno", "Bolha Errante", "Corrente de Retorno",
+  "Cascalho em Órbita", "Mergulho Oportuno", "Jardim de Retorno", "Bolha Errante", "Corrente de Retorno", "Contrapeso",
 ]);
 
 function passiva(texto) {
@@ -50,10 +50,16 @@ export function lerCatalogo(textos) {
   const condicoes = indexar(tabelaCsv(textos.condicoes), linha => ({
     id: inteiro(linha.id_condicao, "id_condicao"), nome: linha.nome_condicao, descricao: linha.descricao_condicao, imagem: linha.imagem ?? "",
   }));
-  const habilidades = indexar(tabelaCsv(textos.habilidades), linha => ({
-    id: inteiro(linha.id_habilidade, "id_habilidade"), nome: linha.nome_habilidade, efeito: linha.efeito,
-    classe: linha.tag, condicao: linha.id_condicao ? inteiro(linha.id_condicao, "id_condicao") : null, imagem: linha.imagem ?? "",
-  }));
+  const habilidades = indexar(tabelaCsv(textos.habilidades), linha => {
+    const id = inteiro(linha.id_habilidade, "id_habilidade");
+    const usaForca = ATAQUES.has(id) || BLOQUEIOS.has(id);
+    const valor = linha.forca ?? (usaForca ? "3" : "");
+    return {
+      id, nome: linha.nome_habilidade, efeito: linha.efeito, classe: linha.tag,
+      condicao: linha.id_condicao ? inteiro(linha.id_condicao, "id_condicao") : null, imagem: linha.imagem ?? "",
+      forca: valor ? inteiro(valor, "forca") : null,
+    };
+  });
   const treinadores = indexar(tabelaCsv(textos.treinadores), linha => {
     if (linha.passiva_treinador && !linha.passiva_treinador.startsWith("Sorte:")) {
       throw new Error(`Passiva de treinador sem implementação: ${linha.passiva_treinador}.`);
@@ -91,11 +97,19 @@ export function lerCatalogo(textos) {
     if (!CONDICOES_IMPLEMENTADAS.has(id)) throw new Error(`Condição sem implementação: ${id}.`);
   }
   for (const habilidade of habilidades.values()) {
-    const { id, classe, condicao } = habilidade;
+    const { id, classe, condicao, forca } = habilidade;
     if (!HABILIDADES_IMPLEMENTADAS.has(id)) throw new Error(`Habilidade sem implementação: ${id}.`);
     if (!["base", "monstro", "treinador"].includes(classe)) throw new Error(`Classe de habilidade inválida: ${classe}.`);
     if (condicao !== null && !condicoes.has(condicao)) throw new Error(`Condição ${condicao} ausente na habilidade ${id}.`);
-    const esperado = id >= 33 && id <= 38 ? id - 31 : ({ 13: 1, 16: 2, 19: 7, 20: 6, 49: 3, 53: 3, 58: 2 })[id] ?? null;
+    const usaForca = ATAQUES.has(id) || BLOQUEIOS.has(id);
+    const forcaValida = usaForca ? forca !== null && forca <= 5 && (classe === "monstro" || forca === 3) : forca === null;
+    if (!forcaValida) {
+      throw new Error(`Força inválida na habilidade ${id}.`);
+    }
+    const esperado = id >= 33 && id <= 38 ? id - 31 : ({
+      13: 1, 16: 2, 19: 7, 20: 6, 49: 3, 53: 3, 58: 2, 65: 6, 68: 5, 69: 3, 70: 4,
+      71: CONDICOES.DESEQUILIBRADO, 72: CONDICOES.DESGASTADO, 73: CONDICOES.IMPETO, 74: CONDICOES.RESGUARDO,
+    })[id] ?? null;
     if (condicao !== esperado) throw new Error(`Condição inesperada para a habilidade ${id}.`);
   }
   for (const treinador of treinadores.values()) {

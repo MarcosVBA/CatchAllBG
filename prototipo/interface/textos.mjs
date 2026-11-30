@@ -43,7 +43,8 @@ export function descrever(evento, visao, catalogo) {
     case "rolagem": return `${p} rolou ${evento.valor} · ${evento.motivo}${evento.repetida ? " (rerrolagem)" : ""}.`;
     case "dano": return `${p} perdeu ${evento.valor} de energia.`;
     case "cura": return `${p} recuperou ${evento.valor} de energia.`;
-    case "bloqueio": return `${p} bloqueou ${evento.parcial ? "parte do ataque" : "o ataque"}.`;
+    case "bloqueio": return `${p} bloqueou ${evento.parcial ? "parte do ataque" : "o ataque"}${forcasDoBloqueio(evento)}.`;
+    case "vantagem-de-forca": return `${p} somou 1 ao dano do ataque (força ${evento.forca} contra ${evento.forcaRival}).`;
     case "dano-negado": return `${p} negou o dano do ataque com ${catalogo.itens.get(3).nome}.`;
     case "condicao-aplicada": return `${catalogo.condicoes.get(evento.condicao).nome} foi aplicada em ${p}.`;
     case "condicao-removida": return `${catalogo.condicoes.get(evento.condicao).nome} saiu de ${p}.`;
@@ -62,4 +63,8 @@ export function descrever(evento, visao, catalogo) {
     case "partida-encerrada": return `${p} venceu a partida.`;
     default: return null;
   }
+}
+
+export function forcasDoBloqueio(evento) {
+  return evento.forcaDefesa == null ? "" : ` (defesa ${evento.forcaDefesa} contra ataque ${evento.forcaAtaque})`;
 }

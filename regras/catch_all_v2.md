@@ -49,11 +49,13 @@
 
 **Atacar**: Para calcular o dano de um ataque, some a ofensiva do atacante ao resultado de 1d6, subtraia a defesa do alvo e aplique os modificadores. O dano calculado tem mínimo de zero.
 
+**Força das habilidades**: Ataques e defesas têm força de 1 a 5. Atacar, Defesa e ataques e defesas iniciais de treinador têm força 3. Repetir usa o efeito e a força da habilidade repetida. Se os dois jogadores atacarem, o ataque de maior força soma 1 ao próprio cálculo de dano. Em empate, nenhum recebe o bônus.
+
+**Modificadores de força**. Compare a força efetiva das cartas. Some Ímpeto e Firmeza quando cabíveis, subtraia Desequilibrado e limite o resultado ao intervalo de 1 a 5. Repetir usa a força base da habilidade repetida e os modificadores do turno atual. Desgastado modifica o atributo Defesa no cálculo do dano.
+
 **Ataques rápidos**: Resolva um ataque rápido antes de uma ação que não seja ataque rápido. Se ele nocautear o rival, a ação rival é cancelada. Se ambos usarem ataques rápidos, resolva-os simultaneamente. Bloqueios ainda bloqueiam ataques rápidos.
 
-**Bloqueio integral**: Bloqueia todo o dano calculado do ataque, mas efeitos diretos previstos nas cartas são resolvidos separadamente.
-
-**Bloqueio parcial**: Calcule o dano do ataque com seus modificadores e bloqueie metade desse valor, arredondando a parcela bloqueada para baixo. Um ataque de 5 causa 3 de dano. Efeitos que dependem de bloquear continuam funcionando. Dano direto causado por efeitos ao bloquear é aplicado separadamente.
+**Ataque contra defesa**: Se a defesa tiver força igual ou maior que a do ataque, bloqueie todo o dano calculado. Se tiver força menor, receba metade do dano calculado após os modificadores, arredondada para cima. Um ataque de 5 causa 3 de dano nesse caso. Ambos os resultados contam como bloqueio para efeitos de carta e passivas. Resolva o dano direto separadamente.
 
 **Foco e bloqueio**: O bônus de Foco é consumido no próximo ataque do monstro, mesmo que o adversário bloqueie esse ataque. Passivas podem abrir exceções. Desencaixe, de Pinhisco, preserva o Foco acumulado no primeiro ataque que o rival bloquear em cada rodada.
 
@@ -101,11 +103,12 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 
 | ID | Nome | Energia | Ofensiva | Defesa | Passiva | Habilidades inatas | Melhorias | Tipo | Fraquezas | Descrição |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | krakon | 26 | 6 | 2 | — | — | habilidade:11 / habilidade:12 / evolucao:2 | Fogo | Água | Dragão vermelho de escamas rochosas e pequenas asas. Brasas escapam de sua boca quando se prepara para cuspir fogo. |
-| 2 | krakuron | 30 | 7 | 2 | — | 11 / 12 | habilidade:13 | Fogo | Água | A forma adulta de Krakon tem asas largas e espinhos de pedra incandescente. Seu sopro espalha fogo pelas fendas da montanha. |
+| 1 | krakon | 26 | 6 | 2 | — | — | habilidade:12 / habilidade:13 / evolucao:2 | Fogo | Água | Dragão vermelho de escamas rochosas e pequenas asas. Brasas escapam de sua boca quando se prepara para cuspir fogo. |
+| 2 | krakuron | 30 | 7 | 2 | — | 12 / 13 | habilidade:16 | Fogo | Água | A forma adulta de Krakon tem asas largas e espinhos de pedra incandescente. Seu sopro espalha fogo pelas fendas da montanha. |
 | 3 | owlzin | 30 | 4 | 3 | — | — | habilidade:15 / habilidade:63 / evolucao:4 | Água | Raio | Pequeno ornitorrinco branco com manchas azuis. Sopra bolhas protetoras e mergulha em águas frescas para recuperar as forças. |
-| 4 | owlsel | 35 | 4 | 4 | Re-role uma vez o dado de cura e fique com o resultado | 15 / 63 | — | Água | Raio | Criatura robusta de pelo branco e manchas azuis, entre um urso e um ornitorrinco. Suas bolhas e águas cintilantes acalmam ferimentos. |
-| 5 | flouly | 25 | 4 | 4 | — | — | habilidade:26 / habilidade:60 / evolucao:6 | Grama | Fogo | Ouriço felpudo com flores brancas no dorso. De seus espinhos brotam cipós e gotas de seiva luminosa. |
+| 4 | owlsel | 35 | 4 | 4 | Re-role uma vez o dado de cura e fique com o resultado | 15 / 63 | habilidade:14 | Água | Raio | Criatura robusta de pelo branco e manchas azuis, entre um urso e um ornitorrinco. Suas bolhas e águas cintilantes acalmam ferimentos. |
+| 5 | flouly | 25 | 4 | 4 | — | — | habilidade:64 / habilidade:60 / evolucao:6 | Grama | Fogo | Ouriço felpudo com flores brancas no dorso. De seus espinhos brotam cipós e gotas de seiva luminosa. |
+| 6 | flourosa | 25 | 4 | 4 | Rebrotar | 64 / 60 | — | Grama | Fogo | Ouriço robusto com espinhos verdes e flores brancas. |
 
 #### Carta de Treinador
 
@@ -118,18 +121,19 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 
 #### Cartas de habilidade
 
-| ID | Nome | Efeito | Tipo |
-| --- | --- | --- | --- |
-| 1 | Atacar | Realize um ataque | base |
-| 2 | Defesa | Bloquei o ataque do oponente | base |
-| 3 | Repetir | Repita a ultima ação, apenas se ela for uma habilidade base ou de treinador | base |
-| 4 | Foco | Role 1d6 e acrescente o resultado integral ao cálculo de dano do próximo ataque. | treinador |
-| 5 | Ataque Rápido | Realize um ataque, porem, considere o dano aplicado antes de executar a ação do oponente | treinador |
-| 11 | Guspe de Chama | Realize um ataque, se o oponente bloquear, cause 2 de dano direto | monstro |
-| 12 | Pele Quente | Realize um ataque. Se o rival também atacar, ele sofre 1 de dano direto. | monstro |
-| 13 | Incinerar | Cause "Incendiar" no oponente | monstro |
-| 14 | Curar | Role 1d6. Recupere 2 de energia com 1–4 ou 3 de energia com 5–6. Respeite sua energia máxima. | monstro |
-| 15 | Bolha de água | Bloqueie metade do dano do ataque rival, arredondando a parcela bloqueada para baixo. Se bloquear um ataque, cause 4 de dano direto ao rival. | monstro |
+| ID | Nome | Força | Efeito | Tipo |
+| --- | --- | --- | --- | --- |
+| 1 | Atacar | 3 | Realize um ataque. | base |
+| 2 | Defesa | 3 | Defenda-se do ataque rival. | base |
+| 3 | Repetir | — | Repita o efeito e a força da habilidade base ou de treinador usada no turno anterior, exceto Repetir. | base |
+| 4 | Foco | — | Role 2d6 e acrescente o maior resultado ao cálculo de dano do próximo ataque. | treinador |
+| 5 | Ataque Rápido | 3 | Realize um ataque rápido. | treinador |
+| 11 | Guspe de Chama | 2 | Ataque. Se o rival bloquear, cause 2 de dano direto. | monstro |
+| 12 | Pele Quente | 2 | Ataque. Se o rival estiver com energia cheia ou sob Incendiar ao revelar as ações, some 2 ao cálculo do dano. | monstro |
+| 13 | Incinerar | — | Cause 2 de dano direto se a ação efetiva do rival for uma defesa. Aplique Incendiar após as ações. | monstro |
+| 14 | Curar | — | Role 1d6. Recupere 3 de energia com 1–4 ou 5 de energia com 5–6. Respeite sua energia máxima. | monstro |
+| 15 | Bolha de água | 1 | Defenda-se. Se bloquear um ataque, cause 4 de dano direto ao rival. | monstro |
+| 64 | Seiva Purificante | — | Remova sua condição negativa ativa mais antiga, exceto Sobrecarga. Recupere 2 de energia se remover uma condição e 3 nos demais casos. | monstro |
 
 
 #### Condições
@@ -143,6 +147,13 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 | Sobrecarga | Quando seu próximo ataque causar dano positivo pelo cálculo do ataque, antes dos ajustes das condições, role 1d6. Com 1, sofra 2 de dano direto depois de resolver as ações. Com 2–4, mantenha o dano. Com 5–6, cause 5 de dano adicional nesse ataque. A ficha dura até o fim do segundo turno seguinte à aplicação ou até o fim da rodada, o que ocorrer primeiro. Consuma a ficha após resolver o gatilho, qualquer que seja o resultado. Reaplicar enquanto ativa não acumula nem renova a duração. |
 | Rastreado | No próximo turno, escolha e revele sua carta antes de o rival escolher a dele. Se ambos estiverem Rastreados, escolham e revelem simultaneamente. Remova a ficha depois das escolhas. Remova a ficha se a rodada acabar antes. Reaplicar enquanto ativa não acumula nem adia o efeito. |
 | Preso | Na próxima vez que uma das suas cartas bloquear um ataque, resolva o bloqueio e suprima os demais efeitos daquela carta. Passivas continuam funcionando. A ficha dura até o fim do segundo turno seguinte à aplicação ou até o fim da rodada, o que ocorrer primeiro. Consuma a ficha após resolver o gatilho, qualquer que seja o resultado. Reaplicar enquanto ativa não acumula nem renova a duração. |
+| Desequilibrado | Seu próximo ataque ou defesa perde 1 de força. Consuma a ficha ao usar a habilidade. Expira no fim do segundo turno seguinte ou no fim da rodada. |
+| Firmeza | Sua próxima defesa ganha 1 de força. Consuma a ficha ao usar a defesa. Expira no fim do segundo turno seguinte ou no fim da rodada. |
+| Desgastado | Seu atributo Defesa sofre −1, até o mínimo de zero, pelo restante da rodada. Habilidades que limpam condições negativas podem remover a ficha antes. |
+| Ímpeto | Seus ataques e defesas ganham 1 de força nos próximos dois turnos. Expira ao fim do segundo turno seguinte ou no fim da rodada. |
+| Resguardo | Nos próximos dois turnos, ignore o +1 de dano por fraqueza de tipo. Os outros bônus continuam valendo. |
+
+Reaplicar uma dessas cinco condições enquanto ela está ativa mantém a ficha atual e seu prazo. Desequilibrado e Desgastado são condições negativas. Firmeza, Ímpeto e Resguardo são benefícios.
 
 
 #### Item

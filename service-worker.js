@@ -1,4 +1,4 @@
-const CACHE = "nexoferas-v1";
+const CACHE = "nexoferas-v6";
 const BASE = new URL("./", self.location.href);
 const ARQUIVOS = [
   "prototipo/", "prototipo/index.html", "prototipo/estilo.css", "prototipo/enquadramentos.css", "prototipo/logo-nexoferas.png", "prototipo/pwa.mjs",

@@ -22,7 +22,11 @@ export function renderizarCartaJogada(escolha, jogador, seuLado, catalogo) {
   const item = escolha?.itemId != null;
   const carta = item ? catalogo.itens.get(escolha.itemId) : catalogo.habilidades.get(escolha?.carta);
   if (item && carta) return `<article class="jogada-habilidade ${seuLado ? "jogada-sua" : "jogada-rival"}"><span class="jogada-jogador">${seuLado ? "Você" : html(jogador.nome)}</span>${renderizarCartaItem(null, carta)}</article>`;
-  if (!item && carta) return `<article class="jogada-habilidade ${seuLado ? "jogada-sua" : "jogada-rival"}"><span class="jogada-jogador">${seuLado ? "Você" : html(jogador.nome)}</span>${renderizarCartaHabilidade(null, carta, catalogo)}</article>`;
+  if (!item && carta) {
+    const repetida = carta.id === 3 ? catalogo.habilidades.get(escolha.efeito) : null;
+    const contexto = repetida ? `Repete ${repetida.nome}.` : "";
+    return `<article class="jogada-habilidade ${seuLado ? "jogada-sua" : "jogada-rival"}"><span class="jogada-jogador">${seuLado ? "Você" : html(jogador.nome)}</span>${renderizarCartaHabilidade(null, carta, catalogo, contexto, escolha.forca ?? repetida?.forca)}</article>`;
+  }
   const nome = carta?.nome ?? "Jogada indisponível";
   const classe = item ? "Item" : carta?.classe ?? "Habilidade";
   return `<article class="jogada-carta ${seuLado ? "jogada-sua" : "jogada-rival"}">

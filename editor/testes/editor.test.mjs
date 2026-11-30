@@ -50,7 +50,7 @@ test('prévias opcionais usam caminhos dos CSVs, navegam e liberam imagens anter
   e.contexto.imagens = [
     { webkitRelativePath: 'imagens/monstros/1.png' },
     { webkitRelativePath: 'imagens/monstros/2.png' },
-    { webkitRelativePath: 'imagens/habilidades/11.png' },
+    { webkitRelativePath: 'imagens/habilidades/12.png' },
     { webkitRelativePath: 'imagens/monstros/1_1.png' },
   ];
   e.executar('carregarImagens(imagens)');
@@ -62,7 +62,7 @@ test('prévias opcionais usam caminhos dos CSVs, navegam e liberam imagens anter
   assert.equal(imagem.hidden, false);
   imagem.listeners.error();
   assert.equal(imagem.hidden, true);
-  const habilidade = e.get('habilidades').children.find(bloco => bloco.children[0].textContent.includes('11'));
+  const habilidade = e.get('habilidades').children.find(bloco => bloco.children[0].textContent.includes('12'));
   assert.match(habilidade.children[4].alt, /ilustração/i);
   e.executar('navegar(1)');
   imagem = e.get('imagem-monstro').children[0];
@@ -80,7 +80,7 @@ test('habilidades incluem inatas, melhorias e herança anterior à evolução', 
   const e = criarEditor();
   e.contexto.texto = monstros; e.contexto.cartas = habilidades;
   e.executar('carregarMonstros(texto, null); carregarHabilidades(cartas)');
-  assert.deepEqual(Array.from(e.executar('habilidadesDo(estado.monstros.linhas.find(m => m.id_monstro === "4"))').entries(), par => Array.from(par)), [['15', 'Herdada'], ['63', 'Herdada']]);
+  assert.deepEqual(Array.from(e.executar('habilidadesDo(estado.monstros.linhas.find(m => m.id_monstro === "4"))').entries(), par => Array.from(par)), [['15', 'Herdada'], ['63', 'Herdada'], ['14', 'Melhoria']]);
   const links = e.get('habilidades').children;
   assert.ok(links.length > 0);
   const m = e.executar('estado.monstros.linhas.find(m => m.id_monstro === "4")');

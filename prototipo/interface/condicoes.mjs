@@ -6,6 +6,11 @@ const icones = {
   5: '<path d="m13 2-8 12h6l-1 8 9-13h-6Z"/>',
   6: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/>',
   7: '<path d="m9 15-2 2a4 4 0 0 1-6-6l4-4a4 4 0 0 1 6 0"/><path d="m15 9 2-2a4 4 0 0 1 6 6l-4 4a4 4 0 0 1-6 0"/><path d="m8 16 8-8"/>',
+  8: '<path d="m3 8 18 5M12 11v8M8 21l4-2 4 2"/><circle cx="17" cy="12" r="2"/>',
+  9: '<path d="M12 3 4 6v5c0 5 4 8 8 10 4-2 8-5 8-10V6Z"/><path d="m8 12 3 3 5-6"/>',
+  10: '<path d="m4 5 4 2 1 4 4 1 2 6 5 3M8 7l4-3M13 12l5-3M15 18l-5 2"/>',
+  11: '<path d="m5 12 7-7 7 7M5 19l7-7 7 7"/>',
+  12: '<path d="M3 17v-2a9 9 0 0 1 18 0v2Z"/><path d="M8 17v3m8-3v3M12 5V3"/>',
 };
 
 const escapar = valor => String(valor ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);

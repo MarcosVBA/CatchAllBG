@@ -1,4 +1,4 @@
-import { danoSemEfeitos } from "../motor/regras/cartas.mjs";
+import { ATAQUES, BLOQUEIOS, danoSemEfeitos } from "../motor/regras/cartas.mjs";
 import { criarRodada } from "../motor/regras/rodada.mjs";
 import { escolher, rerrolagemAutomatica } from "./estrategia.mjs";
 import { amostrar, gerador } from "./sorteio.mjs";
@@ -33,6 +33,15 @@ function rodada(catalogo, combatentes, rng, opcoes, ocorrencias) {
         somar(ocorrencias, evento.tipo === "teste-de-efeito" ? `${evento.efeito} (testes)` : evento.efeito);
       } else if (evento.tipo === "condicao-aplicada") {
         somar(ocorrencias, `Condição ${evento.condicao} (aplicações)`);
+      } else if (evento.tipo === "bloqueio") {
+        somar(ocorrencias, evento.parcial ? "Bloqueios parciais" : "Bloqueios integrais");
+      } else if (evento.tipo === "cartas-reveladas") {
+        for (const escolha of evento.escolhas) {
+          const carta = catalogo.habilidades.get(escolha.carta);
+          if (carta?.classe === "monstro" && !ATAQUES.has(carta.id) && !BLOQUEIOS.has(carta.id)) {
+            somar(ocorrencias, `${carta.nome} (jogadas)`);
+          }
+        }
       }
     }
   }

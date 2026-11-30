@@ -1,4 +1,4 @@
-import { ATAQUES, BASE, ITENS_COMBATE, efetiva, prepararMonstro } from "./cartas.mjs";
+import { ATAQUES, BASE, ITENS_COMBATE, defesaEfetiva, efetiva, forcaEfetiva, prepararMonstro } from "./cartas.mjs";
 import {
   consumirCondicao, efeitoDaRenovacao, encerrarEfeitos, iniciarCondicoes, resolverAcoes, usarItemCombate,
 } from "./efeitos.mjs";
@@ -109,6 +109,7 @@ export function criarRodada({
       id: p.id, monstroId: p.monstro.id, treinadorId: p.treinador.id,
       energia: Math.max(0, p.energia), energiaMaxima: p.monstro.energia,
       ofensiva: p.monstro.ofensiva + bonusOfensiva,
+      defesa: defesaEfetiva(p.monstro.defesa, [...p.condicoes.keys()]),
       bonusOfensivaRodada: bonusOfensiva, bonusProximoAtaque: p.foco,
       bonusAtaqueTotal: bonusOfensiva + p.foco,
       condicoes: [...p.condicoes.keys()], anterior: p.anterior, tamanhoMao: p.mao.size,
@@ -155,6 +156,7 @@ export function criarRodada({
   function resolverTurno() {
     for (const id of armadilhas) {
       escolhas[1 - id].efeito = null;
+      escolhas[1 - id].forca = null;
       contexto.emitir("acao-cancelada", { jogador: 1 - id, motivo: "Armadilha", responsavel: id });
     }
     for (const [i, p] of jogadores.entries()) {
@@ -188,7 +190,9 @@ export function criarRodada({
     const jogador = validarEscolha(id);
     if (fase !== "escolha") throw new Error(`Escolha se deseja usar ${catalogo.itens.get(1).nome}.`);
     if (!jogador.mao.has(carta)) throw new Error(`A carta ${carta} não está na mão do jogador.`);
-    return registrarEscolha(id, { carta, efeito: efetiva(carta, jogador.anterior, catalogo.habilidades) });
+    const efeito = efetiva(carta, jogador.anterior, catalogo.habilidades);
+    const forca = forcaEfetiva(catalogo.habilidades, efeito, [...jogador.condicoes.keys()]);
+    return registrarEscolha(id, { carta, efeito, forca });
   }
 
   function escolherItem(id, itemId) {

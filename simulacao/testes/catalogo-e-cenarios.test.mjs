@@ -17,15 +17,23 @@ test("CSV lê BOM, CRLF, vírgulas, quebras e aspas dentro de campos", () => {
 test("catálogo atual resolve vínculos e rejeita melhoria inexistente", async () => {
   const catalogo = await carregarCatalogo();
   assert.equal(catalogo.monstros.size, 59);
-  assert.deepEqual([...catalogo.habilidades.keys()], Array.from({ length: 63 }, (_, i) => i + 1));
-  assert.equal(catalogo.condicoes.size, 7);
+  assert.deepEqual([...catalogo.habilidades.keys()], Array.from({ length: 74 }, (_, i) => i + 1));
+  assert.equal(catalogo.condicoes.size, 12);
   assert.equal(catalogo.treinadores.size, 8);
   assert.equal(catalogo.itens.get(1).quantidade, 2);
   assert.equal([...catalogo.itens.values()].reduce((soma, item) => soma + item.quantidade, 0), 10);
   const textos = Object.fromEntries(await Promise.all(TABELAS.map(async tabela => [
     tabela, await readFile(new URL(`../../cartas/${tabela}.csv`, import.meta.url), "utf8"),
   ])));
-  textos.monstros = textos.monstros.replace("habilidade:11", "habilidade:999");
+  for (const [id, invalida] of [[1, "4"], [2, ""], [4, "3"], [10, "6"]]) {
+    const habilidades = textos.habilidades.replace(new RegExp(`^(${id},[^\\r\\n]+),\\d?$`, "m"), `$1,${invalida}`);
+    assert.throws(() => lerCatalogo({ ...textos, habilidades }), new RegExp(`Força inválida na habilidade ${id}`));
+  }
+  const habilidades = textos.habilidades.replace(/,(?:forca|[1-5]?)$/gm, "");
+  const anterior = lerCatalogo({ ...textos, habilidades });
+  assert.equal(anterior.habilidades.get(10).forca, 3);
+  assert.equal(anterior.habilidades.get(4).forca, null);
+  textos.monstros = textos.monstros.replace("habilidade:12", "habilidade:999");
   assert.throws(() => lerCatalogo(textos), /Habilidade 999 inválida/);
 });
 

@@ -25,8 +25,7 @@ const cartas = [...catalogo.monstros.values()].map(m => {
     <div class="arte"><img src="../imagens/${escapar(m.imagem)}" alt="Ilustração de ${escapar(m.nome)}" loading="lazy"></div>
     <div class="faixa"><span>${papel}</span><span>${String(m.id).padStart(3, "0")}</span></div>
     <div class="conteudo"><div class="atributos"><div><small>${iconeCarta("energia")} Energia</small><strong>${m.energia}</strong></div><div><small>${iconeCarta("ofensiva")} Ofensiva</small><strong>${m.ofensiva}</strong></div><div><small>${iconeCarta("defesa")} Defesa</small><strong>${m.defesa}</strong></div></div>
-      ${passiva}${inatas}
-      ${passos.length ? `<section class="melhorias"><h3 class="titulo-secao">Sequência de melhorias</h3>${melhorias}</section>` : ""}
+      ${passiva}${inatas}${passos.length ? `\n      <section class="melhorias"><h3 class="titulo-secao">Sequência de melhorias</h3>${melhorias}</section>` : ""}
       <footer class="rodape"><span class="fraqueza">FRAQUEZA · ${m.fraquezas.map(etiqueta).join(" ")}</span><span class="marca">NEXOFERAS</span></footer>
     </div></article></div>`;
 }).join("\n");

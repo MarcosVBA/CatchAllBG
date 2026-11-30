@@ -1,5 +1,5 @@
 import { lerCatalogo, TABELAS } from "../../motor/catalogo/index.mjs";
-import { efetiva } from "../../motor/regras/cartas.mjs";
+import { efetiva, forcaEfetiva } from "../../motor/regras/cartas.mjs";
 import { gerador } from "../../simulacao/sorteio.mjs";
 import { avancarIas } from "../partida/ia.mjs";
 import { criarPartida } from "../partida/partida.mjs";
@@ -377,10 +377,13 @@ function escolhas(visao) {
     }
     if (tipo === "carta") {
       const h = catalogo.habilidades.get(valor);
-      const anterior = efetiva(valor, visao.duelo.jogadores[visao.duelo.lado].anterior, catalogo.habilidades);
-      const contexto = valor !== 3 ? "" : anterior
-        ? `Repete ${catalogo.habilidades.get(anterior).nome}.` : "Sem ação válida para repetir neste turno.";
-      return renderizarCartaHabilidade(opcao, h, catalogo, contexto);
+      const jogador = visao.duelo.jogadores[visao.duelo.lado];
+      const efeito = efetiva(valor, jogador.anterior, catalogo.habilidades);
+      const forca = forcaEfetiva(catalogo.habilidades, efeito, jogador.condicoes);
+      if (valor !== 3) return renderizarCartaHabilidade(opcao, h, catalogo, "", forca);
+      const repetida = catalogo.habilidades.get(efeito);
+      const contexto = repetida ? `Repete ${repetida.nome}.` : "Sem ação válida para repetir neste turno.";
+      return renderizarCartaHabilidade(opcao, h, catalogo, contexto, forca);
     }
     if (tipo === "item" || tipo === "preparacao") {
       const item = catalogo.itens.get(valor);
@@ -432,7 +435,7 @@ function combatente(p, e, seuLado) {
   return `<article class="combatente ${seuLado ? "meu-combatente" : "rival-combatente"}" data-jogador="${p.id}">
     <span class="combatente-identificacao"><span class="energia-cubo ${seuLado ? "energia-cubo-azul" : "energia-cubo-vermelho"}" aria-hidden="true"></span><span class="rotulo">${html(p.nome)}</span><span class="sr">${seuLado ? "Marcador azul" : "Marcador vermelho"}</span><span class="bonus-ofensiva" title="Bônus da rodada: +${e.bonusOfensivaRodada}; bônus para o próximo ataque: +${e.bonusProximoAtaque}." aria-label="Bônus acumulado para o próximo ataque: mais ${e.bonusAtaqueTotal}">+${e.bonusAtaqueTotal}</span></span>
     ${cartaMonstro(null, m, equipe)}
-    <p class="combatente-meta">Ofensiva ${e.ofensiva} · Defesa ${m.defesa} · Mão ${e.tamanhoMao}</p>
+    <p class="combatente-meta">Ofensiva ${e.ofensiva} · Defesa ${e.defesa} · Mão ${e.tamanhoMao}</p>
     ${e.salvaVidasPreparado ? `<div class="condicoes"><span class="condicao" title="Nega o dano do próximo ataque recebido e recupera até 4 de energia.">✦ ${html(catalogo.itens.get(3).nome)} preparado</span></div>` : ""}
     ${condicoes ? `<div class="condicoes" aria-label="Condições">${condicoes}</div>` : ""}
   </article>`;

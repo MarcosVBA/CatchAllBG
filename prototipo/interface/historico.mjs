@@ -8,6 +8,7 @@ const categorias = {
   "duelo-iniciado": ["⚔", "Duelo"], "rodada-iniciada": ["⚔", "Rodada"],
   "cartas-reveladas": ["▣", "Jogadas reveladas"], rolagem: ["⚄", "Rolagem"],
   dano: ["−", "Dano"], cura: ["✚", "Recuperação"], bloqueio: ["⬡", "Bloqueio"], "dano-negado": ["⬡", "Dano negado"],
+  "vantagem-de-forca": ["⚔", "Vantagem de força"],
   "condicao-aplicada": ["✹", "Condição aplicada"], "condicao-removida": ["✧", "Condição encerrada"],
   "efeito-ativado": ["✦", "Efeito"], "acao-cancelada": ["⊘", "Ação cancelada"],
   "maos-renovadas": ["↻", "Mãos renovadas"], "rodada-vencida": ["★", "Rodada vencida"],
