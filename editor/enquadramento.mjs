@@ -98,7 +98,9 @@ async function prepararGaleria() {
         if (evento.key === "Enter" || evento.key === " ") { evento.preventDefault(); selecionar(carta); }
       });
     }
-    status("Selecione uma carta na galeria.");
+    const idInicial = new URLSearchParams(location.search).get("id");
+    const cartaInicial = [...doc.querySelectorAll(".carta[data-monstro]")].find(carta => carta.dataset.monstro === idInicial);
+    if (cartaInicial) selecionar(cartaInicial); else status("Selecione uma carta na galeria.");
   } catch (erro) { galeriaPreparada = false; status(erro.message, true); }
 }
 iframe.addEventListener("load", prepararGaleria);

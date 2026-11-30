@@ -106,7 +106,7 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 | 1 | krakon | 26 | 6 | 2 | — | — | habilidade:12 / habilidade:13 / evolucao:2 | Fogo | Água | Dragão vermelho de escamas rochosas e pequenas asas. Brasas escapam de sua boca quando se prepara para cuspir fogo. |
 | 2 | krakuron | 30 | 7 | 2 | — | 12 / 13 | habilidade:16 | Fogo | Água | A forma adulta de Krakon tem asas largas e espinhos de pedra incandescente. Seu sopro espalha fogo pelas fendas da montanha. |
 | 3 | owlzin | 30 | 4 | 3 | — | — | habilidade:15 / habilidade:63 / evolucao:4 | Água | Raio | Pequeno ornitorrinco branco com manchas azuis. Sopra bolhas protetoras e mergulha em águas frescas para recuperar as forças. |
-| 4 | owlsel | 35 | 4 | 4 | Re-role uma vez o dado de cura e fique com o resultado | 15 / 63 | habilidade:14 | Água | Raio | Criatura robusta de pelo branco e manchas azuis, entre um urso e um ornitorrinco. Suas bolhas e águas cintilantes acalmam ferimentos. |
+| 4 | owlsel | 33 | 4 | 4 | Re-role uma vez o dado de cura e fique com o resultado | 15 / 63 | habilidade:14 | Água | Raio | Criatura robusta de pelo branco e manchas azuis, entre um urso e um ornitorrinco. Suas bolhas e águas cintilantes acalmam ferimentos. |
 | 5 | flouly | 25 | 4 | 4 | — | — | habilidade:64 / habilidade:60 / evolucao:6 | Grama | Fogo | Ouriço felpudo com flores brancas no dorso. De seus espinhos brotam cipós e gotas de seiva luminosa. |
 | 6 | flourosa | 25 | 4 | 4 | Rebrotar | 64 / 60 | — | Grama | Fogo | Ouriço robusto com espinhos verdes e flores brancas. |
 
@@ -130,10 +130,10 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 | 5 | Ataque Rápido | 3 | Realize um ataque rápido. | treinador |
 | 11 | Guspe de Chama | 2 | Ataque. Se o rival bloquear, cause 2 de dano direto. | monstro |
 | 12 | Pele Quente | 2 | Ataque. Se o rival estiver com energia cheia ou sob Incendiar ao revelar as ações, some 2 ao cálculo do dano. | monstro |
-| 13 | Incinerar | — | Cause 2 de dano direto se a ação efetiva do rival for uma defesa. Aplique Incendiar após as ações. | monstro |
+| 13 | Incinerar | — | Cause 3 de dano direto se a ação efetiva do rival for uma defesa. Aplique Incendiar após as ações. | monstro |
 | 14 | Curar | — | Role 1d6. Recupere 3 de energia com 1–4 ou 5 de energia com 5–6. Respeite sua energia máxima. | monstro |
 | 15 | Bolha de água | 1 | Defenda-se. Se bloquear um ataque, cause 4 de dano direto ao rival. | monstro |
-| 64 | Seiva Purificante | — | Remova sua condição negativa ativa mais antiga, exceto Sobrecarga. Recupere 2 de energia se remover uma condição e 3 nos demais casos. | monstro |
+| 64 | Seiva Purificante | — | Remova sua condição negativa ativa mais antiga, exceto Sobrecarga. Recupere 3 de energia se remover uma condição e 6 nos demais casos. | monstro |
 
 
 #### Condições
@@ -151,7 +151,7 @@ Os exemplos abaixo refletem o catálogo atual. Consulte os [CSVs de cartas](../c
 | Firmeza | Sua próxima defesa ganha 1 de força. Consuma a ficha ao usar a defesa. Expira no fim do segundo turno seguinte ou no fim da rodada. |
 | Desgastado | Seu atributo Defesa sofre −1, até o mínimo de zero, pelo restante da rodada. Habilidades que limpam condições negativas podem remover a ficha antes. |
 | Ímpeto | Seus ataques e defesas ganham 1 de força nos próximos dois turnos. Expira ao fim do segundo turno seguinte ou no fim da rodada. |
-| Resguardo | Nos próximos dois turnos, ignore o +1 de dano por fraqueza de tipo. Os outros bônus continuam valendo. |
+| Resguardo | Nos próximos dois turnos, os ataques do rival recebem apenas o bônus de ofensiva das renovações de mão. Outros bônus de dano não são aplicados. |
 
 Reaplicar uma dessas cinco condições enquanto ela está ativa mantém a ficha atual e seu prazo. Desequilibrado e Desgastado são condições negativas. Firmeza, Ímpeto e Resguardo são benefícios.
 

@@ -12,6 +12,8 @@ node prototipo/servidor.mjs
 
 Abra [a mesa de jogo](http://127.0.0.1:4178/prototipo/). A semente, os perfis e os nomes opcionais dos rivais ficam nas configurações avançadas e são guardados na sessão da aba do navegador. A mesma semente, os mesmos perfis e as mesmas escolhas humanas reproduzem a partida. O servidor aceita outra porta como primeiro argumento.
 
+A [central de configuração](http://127.0.0.1:4178/editor/) permite editar monstros e habilidades e acessar a revisão de imagens e o enquadramento, sem selecionar arquivos. O botão de salvar grava em conjunto as alterações pendentes. Habilidades novas ficam em rascunho até receberem implementação no motor.
+
 O [catálogo de cartas](http://127.0.0.1:4178/catalogo/) reúne monstros, habilidades, treinadores, itens e condições, com busca, filtros e visualização ampliada.
 
 O jogo pode ser instalado como aplicativo pelo navegador em HTTPS ou no servidor local. Quando disponível, use **Instalar aplicativo**; em outros navegadores, procure a opção de instalar ou adicionar à tela inicial no menu. Depois da primeira visita, o jogo e o catálogo podem ser abertos offline; as ilustrações são guardadas conforme são carregadas, por isso uma arte ainda não visitada pode precisar de conexão.

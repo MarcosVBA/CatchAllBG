@@ -11,45 +11,45 @@ id_habilidade,nome_habilidade,efeito,tag,id_condicao,imagem,forca
 10,Salto de Emboscada,"Faça um ataque rápido. Se a ação efetiva do rival for um ataque de monstro, some 3 ao cálculo do dano.",monstro,,habilidades/10.png,2
 11,Guspe de Chama,"Ataque. Se o rival bloquear, cause 2 de dano direto, além de qualquer dano calculado não bloqueado.",monstro,,habilidades/11.png,2
 12,Pele Quente,"Ataque. Se o rival estiver com energia cheia ou sob Incendiar ao revelar as ações, some 2 ao cálculo do dano.",monstro,,habilidades/12.png,2
-13,Incinerar,"Se a ação efetiva do rival for uma defesa, cause 2 de dano direto. Aplique Incendiar ao rival após a resolução das ações.",monstro,1,habilidades/13.png,
+13,Incinerar,"Se a ação efetiva do rival for uma defesa, cause 3 de dano direto. Aplique Incendiar ao rival após a resolução das ações.",monstro,1,habilidades/13.png,
 14,Curar,"Role 1d6: com 1–4, recupere 3 de energia; com 5–6, recupere 5. Não ultrapasse sua energia máxima. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/14.png,
 15,Bolha de água,"Defenda-se do ataque rival. Se bloquear um ataque, cause 4 de dano direto ao rival.",monstro,,habilidades/15.png,1
 16,Cinza Sufocante,"Defenda-se do ataque rival. Se bloquear um ataque, cause 2 de dano direto e aplique Ofuscado ao rival após a resolução das ações.",monstro,2,habilidades/16.png,2
-17,Escudo de Seixos,"Defenda-se do ataque rival. Se bloquear um ataque que explora sua fraqueza, recupere 3 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/17.png,4
+17,Escudo de Seixos,"Defenda-se do ataque rival. Se bloquear um ataque que explora sua fraqueza, recupere 6 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/17.png,4
 18,Raiz Funda,"Recupere 2 de energia. Se, ao revelar as ações, você tiver menos energia atual que o rival, recupere 3 em vez disso. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/18.png,
-19,Fio de Seda,"Some 3 ao cálculo do dano do seu próximo ataque. Se a ação efetiva do rival for uma defesa, aplique Preso após as ações. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,7,habilidades/19.png,
+19,Fio de Seda,"Some 6 ao cálculo do dano do seu próximo ataque. Se a ação efetiva do rival for uma defesa, aplique Preso após as ações. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,7,habilidades/19.png,
 20,Sussurro Hipnótico,"Defenda-se do ataque rival. Se a ação efetiva do rival for uma habilidade de monstro, aplique Rastreado a ele após a resolução das ações, mesmo que ela não seja um ataque.",monstro,6,habilidades/20.png,3
-21,Investida de Cascalho,"Faça um ataque rápido. Se, ao revelar as ações, o rival tiver mais energia atual que você, some 1 ao cálculo do dano.",monstro,,habilidades/21.png,2
+21,Investida de Cascalho,"Faça um ataque rápido. Se, ao revelar as ações, o rival tiver mais energia atual que você, some 1 ao cálculo do dano.",monstro,,habilidades/21.png,3
 22,Abrigo de Pedra,"Defenda-se do ataque rival. Se bloquear um ataque, recupere 2 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/22.png,3
 23,Rasante,"Faça um ataque rápido. Se o rival for do tipo Inseto ou Grama, some 2 ao cálculo do dano.",monstro,,habilidades/23.png,2
 24,Chama de Fenda,"Ataque. Se o rival bloquear, cause 2 de dano direto, além de qualquer dano calculado não bloqueado.",monstro,,habilidades/24.png,2
 25,Bote na Penumbra,"Faça um ataque rápido. Se, ao revelar as ações, o rival tiver metade ou menos da própria energia máxima, some 3 ao cálculo do dano.",monstro,,habilidades/25.png,2
-26,Seiva Clara,"Recupere 3 de energia, sem ultrapassar sua energia máxima. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/26.png,
-27,Golpe de Cipó,"Ataque.",monstro,,habilidades/27.png,4
-28,Carapaça Fechada,"Defenda-se do ataque rival. Se bloquear um ataque, some 2 ao cálculo de dano do seu próximo ataque. O bônus é consumido mesmo se esse ataque for bloqueado.",monstro,,habilidades/28.png,4
+26,Seiva Clara,"Recupere 1d6+2 de energia, sem ultrapassar sua energia máxima. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/26.png,
+27,Golpe de Cipó,Ataque.,monstro,,habilidades/27.png,5
+28,Carapaça Fechada,"Defenda-se do ataque rival. Se bloquear um ataque, some 3 ao cálculo de dano do seu próximo ataque. O bônus é consumido mesmo se esse ataque for bloqueado.",monstro,,habilidades/28.png,4
 29,Tranco de Ombro,"Ataque. Se a defesa do rival for maior que a sua, some 2 ao cálculo do dano.",monstro,,habilidades/29.png,4
 30,Marola,"Ataque. Se o rival escolher uma carta de habilidade cuja ação efetiva pode recuperar energia, some 4 ao cálculo do dano. Itens de cura não contam.",monstro,,habilidades/30.png,2
 31,Eco Mental,"Ataque. Se o rival revelar uma carta de habilidade base, some 2 ao cálculo do dano. Repetir conta como carta base.",monstro,,habilidades/31.png,3
 32,Faísca de Margem,"Faça um ataque rápido. Se o rival for do tipo Água ou Voador, some 2 ao cálculo do dano.",monstro,,habilidades/32.png,2
 33,Véu de Cinza,"Defenda-se do ataque rival. Se bloquear um ataque, cause 3 de dano direto e aplique Ofuscado ao rival após a resolução das ações.",monstro,2,habilidades/33.png,1
 34,Trinca de Cascalho,"Ataque com −1 no cálculo do dano. Se causar pelo menos 1 de dano calculado após o bloqueio, aplique Fissurado ao rival após a resolução das ações.",monstro,3,habilidades/34.png,3
-35,Pó de Esporos,"Ataque. Se causar pelo menos 1 de dano calculado após o bloqueio, aplique Esporos ao rival após a resolução das ações.",monstro,4,habilidades/35.png,2
+35,Pó de Esporos,"Ataque. Se o ataque não bloqueado causar pelo menos 1 de dano calculado após o bloqueio, aplique Esporos ao rival após a resolução das ações.",monstro,4,habilidades/35.png,2
 36,Para-Raios,"Defenda-se do ataque rival. Se bloquear um ataque, receba Sobrecarga após a resolução das ações.",monstro,5,habilidades/36.png,3
 37,Marca de Penumbra,"Ataque. Se causar pelo menos 1 de dano calculado após o bloqueio, aplique Rastreado ao rival após a resolução das ações.",monstro,6,habilidades/37.png,2
 38,Lama Pegajosa,"Ataque. Se causar pelo menos 2 de dano calculado após o bloqueio, aplique Preso ao rival após a resolução das ações.",monstro,7,habilidades/38.png,2
 39,Maré Restauradora,"Role 1d6: com 1–2, recupere 2 de energia; com 3–4, recupere 3; com 5–6, recupere 4. Não ultrapasse sua energia máxima. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/39.png,
 40,Espinho Resiliente,"Ataque. Se, ao revelar as ações, você tiver metade ou menos da sua energia máxima, some 3 ao cálculo do dano.",monstro,,habilidades/40.png,3
 41,Flor Revigorante,"Recupere 5 de energia, sem ultrapassar sua energia máxima. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/41.png,
-42,Impacto de Laje,"Ataque.",monstro,,habilidades/42.png,5
+42,Impacto de Laje,Ataque.,monstro,,habilidades/42.png,5
 43,Guarda de Âmbar,"Defenda-se do ataque rival. Se bloquear um ataque, recupere 3 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/43.png,3
-44,Investida Oportunista,"Ataque. Se o rival tiver uma condição ativa ao revelar as ações, some 3 ao cálculo do dano.",monstro,,habilidades/44.png,2
+44,Investida Oportunista,"Ataque rápido. Se o rival tiver uma condição ativa ao revelar as ações, some 3 ao cálculo do dano.",monstro,,habilidades/44.png,2
 45,Pulso da Maré,"Ataque. Se, ao revelar as ações, o rival tiver energia atual igual ou menor que a sua, some 1 ao cálculo do dano.",monstro,,habilidades/45.png,4
 46,Estalo de Cauda,"Ataque. Se você tiver Sobrecarga ao revelar as ações, some 4 ao cálculo do dano. Resolva Sobrecarga normalmente quando ela for acionada.",monstro,,habilidades/46.png,2
 47,Prisma Partido,"Ataque. Some 1 ao cálculo do dano se o rival tiver um tipo, ou 3 se tiver dois tipos.",monstro,,habilidades/47.png,2
 48,Névoa de Fuga,"Defenda-se do ataque rival. Some 3 ao cálculo de dano do seu próximo ataque, mesmo que não haja ataque para bloquear. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,,habilidades/48.png,2
 49,Redemoinho,"Ataque. Se a ação efetiva do rival for um bloqueio, aplique Fissurado a ele após a resolução das ações.",monstro,3,habilidades/49.png,3
-50,Segunda Onda,"Ataque. Se esta for a última carta de habilidade na sua mão ao escolhê-la, some 3 ao cálculo do dano.",monstro,,habilidades/50.png,3
-51,Abrigo de Felpa,"Defenda-se do ataque rival. Se bloquear um ataque, remova sua condição negativa ativa mais antiga e recupere 2 de energia. Sobrecarga não é removida. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/51.png,3
+50,Segunda Onda,"Ataque. Se esta for a última carta de habilidade na sua mão ao escolhê-la, some 3 ao cálculo do dano.",monstro,,habilidades/50.png,4
+51,Abrigo de Felpa,"Defenda-se do ataque rival. Se bloquear um ataque, remova sua condição negativa ativa mais antiga e recupere 3 de energia. Sobrecarga não é removida. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/51.png,3
 52,Emboscada de Folhas,"Ataque. Se a ação efetiva do rival for uma habilidade de utilidade que não recupera energia, some 3 ao cálculo do dano. Itens não contam.",monstro,,habilidades/52.png,2
 53,Garra de Fenda,"Ataque. Se a defesa do rival for 4 ou maior, some 2 ao cálculo do dano. Se causar pelo menos 3 de dano calculado após o bloqueio, aplique Fissurado ao rival após a resolução das ações.",monstro,3,habilidades/53.png,2
 54,Raízes de Aterramento,"Defenda-se do ataque rival. Se bloquear um ataque de um rival com Sobrecarga ativa, remova a Sobrecarga dele e cause 5 de dano direto.",monstro,,habilidades/54.png,5
@@ -58,18 +58,18 @@ id_habilidade,nome_habilidade,efeito,tag,id_condicao,imagem,forca
 57,Plano de Campo,Some 5 ao cálculo de dano do seu próximo ataque. O bônus é consumido mesmo se o ataque for bloqueado.,treinador,,habilidades/57.png,
 58,Clarão Tático,"Ataque. Se causar pelo menos 1 de dano calculado após o bloqueio, aplique Ofuscado ao rival após a resolução das ações.",treinador,2,habilidades/58.png,3
 59,Primeiros Cuidados,"Recupere 5 de energia, sem ultrapassar sua energia máxima. A cura é aplicada antes de receber o dano do turno.",treinador,,habilidades/59.png,
-60,Cipó Revigorante,"Ataque. Se causar pelo menos 3 de dano calculado após o bloqueio, recupere 2 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/60.png,2
+60,Cipó Revigorante,"Ataque. Se causar pelo menos 5 de dano calculado após o bloqueio, role 1d6 e restaure o valor. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/60.png,2
 61,Marola Cintilante,"Ataque. Se o rival escolher uma carta de habilidade cuja ação efetiva pode recuperar energia, some 4 ao cálculo do dano; caso contrário, some 1. Itens de cura não contam.",monstro,,habilidades/61.png,2
 62,Eco Luminoso,"Ataque. Se o rival revelar uma carta de habilidade base, some 3 ao cálculo do dano. Repetir conta como carta base.",monstro,,habilidades/62.png,2
-63,Mergulho Restaurador,"Ataque. Se causar pelo menos 2 de dano calculado após o bloqueio, recupere 2 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/63.png,2
-64,Seiva Purificante,"Remova sua condição negativa ativa mais antiga, exceto Sobrecarga. Se remover uma condição, recupere 2 de energia. Caso contrário, recupere 3. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/64.png,
+63,Mergulho Restaurador,"Ataque. Se causar pelo menos 2 de dano calculado após o bloqueio, recupere 3 de energia. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/63.png,2
+64,Seiva Purificante,"Remova sua condição negativa ativa mais antiga, exceto Sobrecarga. Se remover uma condição, recupere 3 de energia. Caso contrário, recupere 6. A cura é aplicada antes de receber o dano do turno.",monstro,,habilidades/64.png,
 65,Leitura de Trilha,"Aplique Rastreado ao rival após as ações. Se a ação efetiva dele for uma defesa, some 2 ao cálculo do dano do seu próximo ataque. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,6,habilidades/65.png,
 66,Preparar Investida,"Some 5 ao cálculo do dano do seu próximo ataque. Se a ação efetiva do rival for um ataque neste turno, some apenas 3. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,,habilidades/66.png,
-67,Fôlego Guardado,"Recupere 2 de energia antes de receber o dano do turno. Reduza também em até 2 o dano calculado do ataque rival neste turno. Ataques rápidos ainda podem cancelar a cura.",monstro,,habilidades/67.png,
+67,Fôlego Guardado,Recupere 2 de energia antes de receber o dano do turno. Reduza também em até 4 o dano calculado do ataque rival neste turno. Ataques rápidos ainda podem cancelar a cura.,monstro,,habilidades/67.png,
 68,Condutor,"Receba Sobrecarga após as ações. Se você já tiver Sobrecarga, em vez disso some 2 ao cálculo do dano do seu próximo ataque. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,5,habilidades/68.png,
-69,Abrir Fenda,"Aplique Fissurado ao rival após as ações. Se o rival já estiver Fissurado, em vez disso some 3 ao cálculo do dano do seu próximo ataque. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,3,habilidades/69.png,
+69,Abrir Fenda,"Aplique Fissurado ao rival após as ações. Se o rival já estiver Fissurado, em vez disso some 8 ao cálculo do dano do seu próximo ataque. O bônus é consumido mesmo se o ataque for bloqueado.",monstro,3,habilidades/69.png,
 70,Espalhar Esporos,"Aplique Esporos após as ações. Se o rival usar uma habilidade que possa recuperar energia, recupere 2 antes de receber o dano. Nos demais casos, some 2 ao cálculo do dano do seu próximo ataque. Itens não contam como habilidades.",monstro,4,habilidades/70.png,
 71,Finta de Flanco,"Ataque. Se o rival bloquear integralmente, aplique Desequilibrado após as ações.",monstro,8,habilidades/71.png,2
 72,Corte Abrasivo,"Ataque. Se o rival também atacar e você causar pelo menos 2 de dano calculado, aplique Desgastado após as ações.",monstro,10,habilidades/72.png,2
 73,Tomar Posição,"Após as ações, ganhe Ímpeto. Se a ação efetiva do rival for um ataque, ganhe Firmeza em vez disso.",monstro,11,habilidades/73.png,
-74,Manto Isolante,"Recupere 2 de energia antes de receber o dano do turno. Ganhe Resguardo após as ações.",monstro,12,habilidades/74.png,
+74,Manto Isolante,Recupere 6 de energia antes de receber o dano do turno. Ganhe Resguardo após as ações.,monstro,12,habilidades/74.png,

@@ -124,8 +124,8 @@ test("Abrigo de Felpa remove Incendiar e cura ao bloquear", () => {
   const antes = energias(rodada)[0];
   const eventos = turno(rodada, 51, 1);
   assert.ok(eventos.some(e => e.tipo === "bloqueio"));
-  assert.ok(eventos.some(e => e.tipo === "cura" && e.valor === 2));
-  assert.equal(energias(rodada)[0], antes + 1);
+  assert.ok(eventos.some(e => e.tipo === "cura" && e.valor === 3));
+  assert.equal(energias(rodada)[0], antes + 2);
   assert.deepEqual(rodada.observar(0).jogadores[0].condicoes, []);
   rodada.conferirDados();
 });
@@ -222,7 +222,7 @@ test("Defesa e Repetir bloqueiam conforme a força de cada ataque", () => {
   assert.deepEqual([integral.forcaDefesa, integral.forcaAtaque, integral.parcial], [3, 3, false]);
   const parcial = bloqueio(turno(rodada, 27, 3));
   assert.equal(energias(rodada)[1], energia - 3);
-  assert.deepEqual([parcial.carta, parcial.forcaDefesa, parcial.forcaAtaque, parcial.parcial], [3, 3, 4, true]);
+  assert.deepEqual([parcial.carta, parcial.forcaDefesa, parcial.forcaAtaque, parcial.parcial], [3, 3, 5, true]);
   rodada.conferirDados();
 });
 
@@ -233,7 +233,7 @@ test("defesa mais forte bloqueia completamente e ainda dispara seu efeito", () =
   const bloqueio = eventos.find(e => e.tipo === "bloqueio");
   assert.deepEqual([bloqueio.forcaDefesa, bloqueio.forcaAtaque, bloqueio.parcial], [4, 3, false]);
   assert.deepEqual(energias(rodada), antes);
-  assert.equal(rodada.observar(1).jogadores[1].bonusProximoAtaque, 2);
+  assert.equal(rodada.observar(1).jogadores[1].bonusProximoAtaque, 3);
   rodada.conferirDados();
 });
 
@@ -246,7 +246,7 @@ test("ataque rápido mais fraco age primeiro e só o rival recebe bônus de for�
   const a = catalogo.monstros.get(atacante.monstroId), b = catalogo.monstros.get(rapido.monstroId);
   assert.deepEqual(eventos.filter(e => e.tipo === "rolagem").map(e => e.jogador), [1, 0]);
   assert.deepEqual(eventos.filter(e => e.tipo === "vantagem-de-forca"), [
-    { tipo: "vantagem-de-forca", turno: 1, jogador: 0, forca: 4, forcaRival: 2 },
+    { tipo: "vantagem-de-forca", turno: 1, jogador: 0, forca: 5, forcaRival: 3 },
   ]);
   assert.deepEqual(energias(rodada), [antes[0] - danoSemEfeitos(b, a, 3), antes[1] - danoSemEfeitos(a, b, 3, 0, 1)]);
   rodada.conferirDados();
@@ -333,7 +333,7 @@ test("Tomar Posição concede Firmeza contra ataque, e força efetiva tem limite
   rodada.conferirDados();
 });
 
-test("Resguardo anula a fraqueza de tipo e preserva o bônus de Foco", () => {
+test("Resguardo anula a fraqueza de tipo e o bônus de Foco", () => {
   const atacante = ficha("Owlzin", 0, 1);
   const alvo = ficha("Alapedra", 3);
   const rodada = jogo(atacante, alvo, [3, 4]);
@@ -342,7 +342,7 @@ test("Resguardo anula a fraqueza de tipo e preserva o bônus de Foco", () => {
   const antes = energias(rodada)[1];
   const ataque = turno(rodada, 1, 3);
   const [p, q] = [atacante, alvo].map(f => catalogo.monstros.get(f.monstroId));
-  assert.equal(energias(rodada)[1], antes - (danoSemEfeitos(p, q, 4, 0, 3) - 1));
+  assert.equal(energias(rodada)[1], antes - (danoSemEfeitos(p, q, 4) - 1));
   assert.ok(ataque.some(e => e.tipo === "efeito-ativado" && e.efeito === "Resguardo"));
   turno(rodada, 3, 2);
   assert.ok(!rodada.observar(0).jogadores[1].condicoes.includes(CONDICOES.RESGUARDO));
@@ -435,14 +435,14 @@ test("Marca de Penumbra rastreia com um de dano e volta a funcionar após renova
   assert.ok(rodada.observar(0).jogadores[1].condicoes.includes(6));
 });
 
-test("Carapaça Fechada concede dois de Foco após bloquear", () => {
+test("Carapaça Fechada concede três de Foco após bloquear", () => {
   const atacante = ficha("Musgale", 2, 1);
   const defensor = ficha("Owlzin", 0, 1);
   const rodada = jogo(atacante, defensor, [4, 1]);
   turno(rodada, 28, 1);
   const antes = energias(rodada)[1];
   turno(rodada, 1, 4);
-  const dano = danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(defensor.monstroId), 4, 0, 2);
+  const dano = danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(defensor.monstroId), 4, 0, 3);
   assert.equal(energias(rodada)[1], antes - dano);
   rodada.conferirDados();
 });
@@ -598,7 +598,7 @@ test("Leitura de Trilha antecipa a jogada rival e ganha foco contra defesa", () 
 test("Preparar Investida e Fio de Seda têm retorno mesmo se o rival atacar", () => {
   for (const [nome, pontos, carta, resposta, bonus] of [
     ["Fornalhito", 3, 66, 1, 3], ["Fornalhito", 3, 66, 2, 5],
-    ["Vinhabril", 2, 19, 1, 3], ["Vinhabril", 2, 19, 2, 3],
+    ["Vinhabril", 2, 19, 1, 6], ["Vinhabril", 2, 19, 2, 6],
   ]) {
     const rodada = jogo(ficha(nome, pontos), ficha("Owlzin"), resposta === 1 ? [4] : []);
     turno(rodada, carta, resposta);
@@ -617,7 +617,7 @@ test("Fôlego Guardado cura antes do dano e amortece o ataque sem acionar um blo
   const antes = energias(rodada)[1];
   const eventos = turno(rodada, 3, 67);
   const dano = danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(alvo.monstroId), 4);
-  assert.equal(energias(rodada)[1], antes + 2 - (dano - 2));
+  assert.equal(energias(rodada)[1], antes + 2 - (dano - 4));
   assert.deepEqual(eventos.filter(e => e.jogador === 1 && ["cura", "dano", "bloqueio"].includes(e.tipo)).map(e => e.tipo), ["cura", "dano"]);
   rodada.conferirDados();
 });
@@ -638,7 +638,7 @@ test("Condutor e Abrir Fenda aproveitam uma condição que já está ativa", () 
   const fissurado = jogo(ficha("Cascalhote", 4), ficha("Owlzin", 0, 1), [5, 1]);
   turno(fissurado, 34, 4);
   turno(fissurado, 69, 2);
-  assert.equal(fissurado.observar(0).jogadores[0].bonusProximoAtaque, 3);
+  assert.equal(fissurado.observar(0).jogadores[0].bonusProximoAtaque, 8);
   assert.ok(fissurado.observar(0).jogadores[1].condicoes.includes(3));
   fissurado.conferirDados();
 });
@@ -685,7 +685,7 @@ test("novas evoluções herdam habilidades e ativam suas passivas", () => {
     if (passiva === "Corrente de Retorno") assert.ok(rodada.observar(0).jogadores[0].condicoes.includes(5));
     rodada.conferirDados();
   }
-  const rodada = jogo(ficha("Brotozelo", 3, 1), ficha("Krakon", 0, 1), [6]);
+  const rodada = jogo(ficha("Brotozelo", 3, 1), ficha("Krakon", 0, 1), [6, 1]);
   turno(rodada, 3, 1);
   const ferido = energias(rodada)[0];
   const eventos = turno(rodada, 26, 2);
@@ -837,19 +837,19 @@ test("Incinerar pune Defesa e o incêndio dura três testes, inclusive após ren
   const rodada = jogo(ficha("Krakuron", 1), ficha("Owlzin"), [1, 2, 3]);
   const antes = energias(rodada);
   const abertura = turno(rodada, 13, 2);
-  assert.ok(abertura.some(e => e.tipo === "dano" && e.jogador === 1 && e.valor === 2 && e.origem === "dano direto"));
+  assert.ok(abertura.some(e => e.tipo === "dano" && e.jogador === 1 && e.valor === 3 && e.origem === "dano direto"));
   turno(rodada, 2, 3);
   const eventos = turno(rodada, 3, 1);
   assert.ok(eventos.some(evento => evento.tipo === "maos-renovadas"));
   assert.ok(rodada.observar(0).jogadores[1].condicoes.includes(1));
   turno(rodada, 2, 2);
-  assert.equal(energias(rodada)[1], antes[1] - 5);
+  assert.equal(energias(rodada)[1], antes[1] - 6);
   assert.deepEqual(rodada.observar(0).jogadores[1].condicoes, []);
   rodada.conferirDados();
 });
 
 test("Incinerar usa a ação efetiva e aplica incêndio mesmo sem o bônus de dano", () => {
-  for (const [resposta, dano, dados] of [[3, 2, []], [4, 0, [4]]]) {
+  for (const [resposta, dano, dados] of [[3, 3, []], [4, 0, [4]]]) {
     const rodada = jogo(ficha("Krakon", 2, 1), ficha("Owlzin", 0, 1), dados);
     turno(rodada, 12, 2);
     const antes = energias(rodada)[1];
@@ -874,23 +874,23 @@ test("Owlsel pode rerrolar Curar com a própria passiva", () => {
   }
 });
 
-test("Seiva Purificante remove Ofuscado e recupera dois de energia", () => {
+test("Seiva Purificante remove Ofuscado e recupera três de energia", () => {
   const rodada = jogo(ficha("Flouly", 1, 1), ficha("Cinzarisco", 1, 1), [4]);
   turno(rodada, 1, 33);
   assert.ok(rodada.observar(0).jogadores[0].condicoes.includes(2));
   const antes = energias(rodada)[0];
   const eventos = turno(rodada, 64, 2);
-  assert.equal(energias(rodada)[0], antes + 2);
+  assert.equal(energias(rodada)[0], antes + 3);
   assert.ok(eventos.some(e => e.tipo === "condicao-removida" && e.condicao === 2 && e.jogador === 0));
   rodada.conferirDados();
 });
 
-test("Flourosa cura três com Seiva sem condição e pode ativar Rebrotar após o golpe", () => {
-  const rodada = jogo(ficha("Flouly", 4, 1), ficha("Krakon", 0, 1), [6, 6, 3]);
+test("Flourosa cura seis com Seiva sem condição e evita Rebrotar acima do limiar", () => {
+  const rodada = jogo(ficha("Flouly", 4, 1), ficha("Krakon", 0, 1), [6, 6]);
   turno(rodada, 3, 1);
   const eventos = turno(rodada, 64, 3);
-  assert.deepEqual(eventos.filter(e => e.tipo === "cura" && e.jogador === 0).map(e => e.valor), [3, 6]);
-  assert.ok(eventos.some(e => e.tipo === "efeito-ativado" && e.efeito === "Rebrotar"));
+  assert.deepEqual(eventos.filter(e => e.tipo === "cura" && e.jogador === 0).map(e => e.valor), [6]);
+  assert.ok(!eventos.some(e => e.tipo === "efeito-ativado" && e.efeito === "Rebrotar"));
   rodada.conferirDados();
 });
 
@@ -1036,18 +1036,18 @@ test("Gustavo pode rerrolar o dado de uma habilidade de cura", () => {
 });
 
 test("Cipó Revigorante e Mergulho Restaurador curam apenas ao atingir o limiar", () => {
-  for (const [nome, carta, limiar] of [["Flouly", 60, 3], ["Owlzin", 63, 2]]) {
+  for (const [nome, carta, limiar] of [["Flouly", 60, 5], ["Owlzin", 63, 2]]) {
     for (const acertou of [false, true]) {
       const monstros = new Map(catalogo.monstros);
       const original = monstros.get(id(nome));
       const rival = monstros.get(id("Krakon"));
       monstros.set(original.id, { ...original, ofensiva: 3 });
       monstros.set(rival.id, { ...rival, defesa: 4, ofensiva: 7 });
-      const rodada = jogo(ficha(nome, 2, 1), ficha("Krakon", 0, 1), [6, acertou ? limiar + 1 : 1, 1], { catalogo: { ...catalogo, monstros } });
+      const rodada = jogo(ficha(nome, 2, 1), ficha("Krakon", 0, 1), [6, acertou ? limiar + 1 : 1, ...(carta === 60 && acertou ? [4] : []), 1], { catalogo: { ...catalogo, monstros } });
       turno(rodada, 3, 1);
       const antes = energias(rodada)[0];
       const eventos = turno(rodada, carta, 4);
-      assert.equal(energias(rodada)[0], antes + (acertou ? 2 : 0), nome);
+      assert.equal(energias(rodada)[0], antes + (acertou ? (carta === 60 ? 4 : 3) : 0), nome);
       assert.equal(eventos.some(e => e.tipo === "cura" && e.jogador === 0), acertou);
       rodada.conferirDados();
     }
@@ -1066,12 +1066,12 @@ test("Marola Cintilante e Eco Luminoso aplicam os bônus conforme a carta rival"
   }
 });
 
-test("Seiva Clara recupera 3 e Flor Revigorante recupera 5", () => {
+test("Seiva Clara recupera 1d6+2 e Flor Revigorante recupera 5", () => {
   const monstros = new Map(catalogo.monstros);
   const flourosa = monstros.get(id("Flourosa"));
   monstros.set(flourosa.id, { ...flourosa, inatas: [...flourosa.inatas, 41] });
-  for (const [nome, pontos, carta, cura] of [["Borbulim", 2, 26, 3], ["Flouly", 4, 41, 5]]) {
-    const rodada = jogo(ficha(nome, pontos, 1), ficha("Krakon", 0, 1), [6], { catalogo: { ...catalogo, monstros } });
+  for (const [nome, pontos, carta, cura] of [["Borbulim", 2, 26, 5], ["Flouly", 4, 41, 5]]) {
+    const rodada = jogo(ficha(nome, pontos, 1), ficha("Krakon", 0, 1), carta === 26 ? [6, 3] : [6], { catalogo: { ...catalogo, monstros } });
     turno(rodada, 3, 1);
     const antes = energias(rodada)[0];
     const eventos = turno(rodada, carta, 2);
@@ -1084,7 +1084,7 @@ test("Seiva Clara recupera 3 e Flor Revigorante recupera 5", () => {
 test("Cipó Revigorante cede a vantagem de força ao ataque mais forte", () => {
   for (const escolha of [1, 4]) {
     const atacante = ficha("Flouly", 2, 1), defensor = ficha("Krakon", 0, 1);
-    const rodada = jogo(atacante, defensor, [4, 2]);
+    const rodada = jogo(atacante, defensor, escolha === 1 ? [4, 2, 3] : [4, 3, 2]);
     const antes = energias(rodada)[1];
     const eventos = turno(rodada, 60, escolha);
     assert.equal(energias(rodada)[1], antes - danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(defensor.monstroId), 4));
@@ -1171,6 +1171,110 @@ test("Marola e Marola Cintilante não tratam Super Cura como habilidade", () => 
     const eventos = rodada.escolherItem(1, 2);
     const dano = danoSemEfeitos(catalogo.monstros.get(atacante.monstroId), catalogo.monstros.get(defensor.monstroId), 3, 0, bonus);
     assert.ok(eventos.some(e => e.tipo === "dano" && e.jogador === 1 && e.valor === dano), nome);
+    rodada.conferirDados();
+  }
+});
+
+test("Sibilume rastreia o rival ao atingir metade da energia uma única vez na rodada", () => {
+  const monstros = new Map(catalogo.monstros);
+  const krakon = monstros.get(id("Krakon"));
+  monstros.set(krakon.id, { ...krakon, ofensiva: 10 });
+  const rodada = jogo(ficha("Sibilume", 0, 1), ficha("Krakon", 0, 1), [3, 1, 1], { catalogo: { ...catalogo, monstros } });
+  const eventos = turno(rodada, 3, 1);
+  assert.equal(energias(rodada)[0], 10);
+  assert.ok(eventos.some(e => e.tipo === "efeito-ativado" && e.efeito === "Rastreio de Sibilume"));
+  assert.ok(rodada.observar(0).jogadores[1].condicoes.includes(6));
+  const seguinte = turno(rodada, 4, 3);
+  assert.ok(!seguinte.some(e => e.tipo === "efeito-ativado" && e.efeito === "Rastreio de Sibilume"));
+  assert.ok(!rodada.observar(0).jogadores[1].condicoes.includes(6));
+  rodada.conferirDados();
+});
+
+test("Resguardo preserva o bônus de renovação da mão", () => {
+  const atacante = ficha("Owlzin", 0, 3), alvo = ficha("Alapedra", 3, 1);
+  const rodada = jogo(atacante, alvo, [4]);
+  turno(rodada, 1, 2);
+  turno(rodada, 2, 3);
+  turno(rodada, 3, 74);
+  assert.equal(rodada.observar(0).bonusOfensiva, 1);
+  assert.ok(rodada.observar(0).jogadores[1].condicoes.includes(CONDICOES.RESGUARDO));
+  const antes = energias(rodada)[1];
+  turno(rodada, 1, 3);
+  const [p, q] = [atacante, alvo].map(f => catalogo.monstros.get(f.monstroId));
+  assert.equal(energias(rodada)[1], antes - (danoSemEfeitos(p, q, 4, 0, 1) - 1));
+  rodada.conferirDados();
+});
+
+test("Pó de Esporos não aplica Esporos com bloqueio parcial", () => {
+  for (const bloqueou of [false, true]) {
+    const monstros = new Map(catalogo.monstros), krakon = monstros.get(id("Krakon"));
+    monstros.set(krakon.id, { ...krakon, ofensiva: 10, inatas: [35] });
+    const rodada = jogo(ficha("Krakon", 0, 1), ficha("Cinzarisco", 1, 1), bloqueou ? [4] : [4, 1], { catalogo: { ...catalogo, monstros } });
+    const eventos = turno(rodada, 35, bloqueou ? 33 : 4);
+    assert.equal(eventos.some(e => e.tipo === "condicao-aplicada" && e.jogador === 1 && e.condicao === 4), !bloqueou);
+    if (bloqueou) assert.ok(eventos.some(e => e.tipo === "bloqueio" && e.parcial));
+    rodada.conferirDados();
+  }
+});
+
+test("Investida Oportunista é ataque rápido e cancela ação rival após nocaute", () => {
+  const monstros = new Map(catalogo.monstros), krakon = monstros.get(id("Krakon")), owlzin = monstros.get(id("Owlzin"));
+  monstros.set(krakon.id, { ...krakon, ofensiva: 20, inatas: [44] });
+  monstros.set(owlzin.id, { ...owlzin, energia: 5 });
+  const rodada = jogo(ficha("Krakon", 0, 1), ficha("Owlzin", 0, 1), [4], { catalogo: { ...catalogo, monstros } });
+  const eventos = turno(rodada, 44, 1);
+  assert.ok(eventos.some(e => e.tipo === "acao-cancelada" && e.jogador === 1 && e.motivo === "Ataque Rápido"));
+  rodada.conferirDados();
+});
+
+test("Resguardo suprime os bônus da carta e de Foco sem guardar Foco para depois", () => {
+  const monstros = new Map(catalogo.monstros), atacante = monstros.get(id("Krakon")), alvo = monstros.get(id("Alapedra"));
+  monstros.set(atacante.id, { ...atacante, inatas: [12] });
+  monstros.set(alvo.id, { ...alvo, fraquezas: ["Fogo"] });
+  const rodada = jogo(ficha("Krakon", 0, 1), ficha("Alapedra", 3, 1), [3, 4], { catalogo: { ...catalogo, monstros } });
+  turno(rodada, 4, 74);
+  const antes = energias(rodada)[1];
+  turno(rodada, 12, 3);
+  assert.equal(energias(rodada)[1], antes - danoSemEfeitos(monstros.get(atacante.id), monstros.get(alvo.id), 4, 0, 0, [CONDICOES.RESGUARDO]));
+  assert.equal(rodada.observar(0).jogadores[0].bonusProximoAtaque, 0);
+  rodada.conferirDados();
+});
+
+test("a passiva de Sibilume também reage ao dano de Incendiar", () => {
+  const monstros = new Map(catalogo.monstros), sibilume = monstros.get(id("Sibilume"));
+  monstros.set(sibilume.id, { ...sibilume, energia: 2 });
+  const rodada = jogo(ficha("Sibilume", 0, 1), ficha("Krakon", 2, 1), [1, 1], { catalogo: { ...catalogo, monstros } });
+  turno(rodada, 4, 13);
+  const eventos = rodada.iniciarTurno();
+  assert.equal(energias(rodada)[0], 1);
+  assert.ok(eventos.some(e => e.tipo === "efeito-ativado" && e.efeito === "Rastreio de Sibilume"));
+  assert.deepEqual(rodada.observar(0).ordemDeEscolha, [1, 0]);
+  rodada.conferirDados();
+});
+
+test("Escudo de Seixos recupera seis ao bloquear ataque de tipo ao qual é vulnerável", () => {
+  const monstros = new Map(catalogo.monstros), alvo = monstros.get(id("Alapedra"));
+  monstros.set(alvo.id, { ...alvo, fraquezas: ["Fogo"] });
+  const rodada = jogo(ficha("Krakon", 0, 1), ficha("Alapedra", 2, 1), [6], { catalogo: { ...catalogo, monstros } });
+  turno(rodada, 1, 3);
+  const antes = energias(rodada)[1];
+  const eventos = turno(rodada, 3, 17);
+  assert.equal(energias(rodada)[1], antes + 6);
+  assert.ok(eventos.some(e => e.tipo === "cura" && e.jogador === 1 && e.valor === 6));
+  rodada.conferirDados();
+});
+
+test("Resguardo impede bônus de Fissurado e Sobrecarga sem impedir seu consumo", () => {
+  for (const condicao of [3, 5]) {
+    const monstros = new Map(catalogo.monstros), krakon = monstros.get(id("Krakon")), alvo = monstros.get(id("Alapedra"));
+    monstros.set(krakon.id, { ...krakon, inatas: [condicao === 3 ? 34 : 68] });
+    const rodada = jogo(ficha("Krakon", 0, 1), ficha("Alapedra", 3, 1), condicao === 3 ? [2, 4, 1] : [4, 6], { catalogo: { ...catalogo, monstros } });
+    turno(rodada, condicao === 3 ? 34 : 68, 74);
+    assert.ok(rodada.observar(0).jogadores[condicao === 3 ? 1 : 0].condicoes.includes(condicao));
+    const antes = energias(rodada)[1];
+    turno(rodada, 1, 3);
+    assert.equal(energias(rodada)[1], antes - danoSemEfeitos(monstros.get(krakon.id), alvo, 4, 0, 0, [CONDICOES.RESGUARDO]));
+    assert.ok(!rodada.observar(0).jogadores[condicao === 3 ? 1 : 0].condicoes.includes(condicao));
     rodada.conferirDados();
   }
 });

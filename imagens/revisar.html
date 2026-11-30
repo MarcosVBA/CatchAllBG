@@ -8,10 +8,13 @@ body{font:16px system-ui,sans-serif;background:#f4f3ef;color:#20242b;margin:0}ma
 <p id="progresso"></p><section id="conteudo" hidden><h2 id="nome"></h2><div id="categoria" class="aviso"></div><div class="artes"><div class="arte"><img id="imgA" alt="Candidata A"><button id="a">Escolher A</button></div><div class="arte"><img id="imgB" alt="Candidata B"><button id="b">Escolher B</button></div></div><div class="controles"><button id="anterior">← Anterior</button><button id="negar">Negar ambas</button><button id="proxima">Próxima →</button></div></section><p id="vazio" hidden>Nenhuma carta pronta neste filtro. Aguarde as duas candidatas e atualize a lista.</p><p id="erro" class="erro" role="alert"></p>
 </main><script>
 const $ = id => document.getElementById(id); let cartas=[], lista=[], indice=0, ocupada=false;
+const parametros = new URLSearchParams(location.search);
+if (parametros.has('id')) $('filtro').value = 'todas';
 async function carregar(manter=true) {
   const atual=lista[indice]; const r=await fetch('/cartas'); if(!r.ok) throw Error(await r.text()); cartas=await r.json();
   const filtro=$('filtro').value; lista=cartas.filter(c=>c.a&&c.b&&(filtro==='todas'||(filtro==='aprovadas'?c.aprovada:!c.aprovada)));
   if(manter&&atual){const i=lista.findIndex(c=>c.id===atual.id&&c.categoria===atual.categoria); if(i>=0) indice=i; else indice=Math.min(indice,lista.length-1);} else indice=0;
+  if (parametros.has('id')) { const alvo=lista.findIndex(c=>String(c.id)===parametros.get('id') && c.categoria===parametros.get('categoria')); if(alvo>=0) indice=alvo; parametros.delete('id'); }
   indice=Math.max(0,indice); mostrar();
 }
 function mostrar(){const c=lista[indice]; $('conteudo').hidden=!c; $('vazio').hidden=!!c; const pendentes=cartas.filter(x=>x.a&&x.b&&!x.aprovada).length, aprovadas=cartas.filter(x=>x.aprovada).length; $('progresso').textContent=`${pendentes} prontas para revisão · ${aprovadas} aprovadas · ${lista.length ? indice+1 : 0} / ${lista.length} neste filtro`; if(!c)return; $('nome').textContent=c.nome; $('categoria').textContent=`${c.categoria} · #${c.id}${c.aprovada?' · já aprovada':''}`; $('imgA').src=`/imagem/${c.categoria}/${c.id}_1.png`; $('imgB').src=`/imagem/${c.categoria}/${c.id}_2.png`; $('anterior').disabled=indice===0; $('proxima').disabled=indice>=lista.length-1; $('negar').disabled=c.aprovada;}

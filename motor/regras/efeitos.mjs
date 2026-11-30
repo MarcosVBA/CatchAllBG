@@ -61,9 +61,18 @@ export function iniciarCondicoes(jogadores, contexto) {
       consumirCondicao(jogador, 1, contexto);
     } else {
       perderEnergia(jogador, 1, contexto, "Incendiar");
+      rastrearAposDano(jogador, jogadores[1 - jogador.id], contexto);
       if (--incendio.testes === 0) consumirCondicao(jogador, 1, contexto);
     }
   }
+}
+
+function rastrearAposDano(jogador, rival, contexto, pendentes = null) {
+  if (jogador.energia <= 0 || jogador.energia * 2 > jogador.monstro.energia || jogador.monstro.passiva !== "Rastreio de Sibilume") return;
+  if (!usarUmaVez(jogador, "Rastreio de Sibilume", contexto)) return;
+  ativar(jogador, "Rastreio de Sibilume", contexto);
+  if (pendentes) pendentes.push([rival, 6]);
+  else aplicarCondicao(rival, 6, contexto);
 }
 
 export function encerrarEfeitos(jogador, contexto) {
@@ -116,12 +125,13 @@ function ataque(p, q, escolha, rival, ambosAtacam, rivalAtacouAntes, contexto) {
   if (!ATAQUES.has(skill)) return { total: 0, calculado: 0, sobrecarga: 0, bloqueio: null };
   const rolar = motivo => contexto.rolar(p, motivo);
   const foco = p.foco;
-  let bonus = foco;
+  const resguardado = q.condicoes.has(RESGUARDO);
+  let bonus = resguardado ? 0 : foco;
   p.foco = 0;
   const bloqueado = BLOQUEIOS.has(rival.efeito);
   const parcial = bloqueado && escolha.forca > rival.forca;
   const persistente = p.monstro.passiva === "Primeiro Atacar Persistente";
-  const primeiroAtacar = skill === 1 && (p.monstro.passiva === "Primeiro Atacar" || persistente && !bloqueado)
+  const primeiroAtacar = !resguardado && skill === 1 && (p.monstro.passiva === "Primeiro Atacar" || persistente && !bloqueado)
     && usarUmaVez(p, "Primeiro Atacar", contexto);
   let direto = 0;
   if (bloqueado) {
@@ -140,28 +150,29 @@ function ataque(p, q, escolha, rival, ambosAtacam, rivalAtacouAntes, contexto) {
     bonus += persistente ? 6 : 3;
     ativar(p, "Primeiro Atacar", contexto);
   }
-  bonus += bonusDaCarta(p, q, skill, rival, ambosAtacam, contexto);
+  const bonusCarta = bonusDaCarta(p, q, skill, rival, ambosAtacam, contexto);
+  bonus += resguardado ? Math.min(0, bonusCarta) : bonusCarta;
   if (ambosAtacam && escolha.forca > rival.forca) {
-    bonus += 1;
+    if (!resguardado) bonus += 1;
     contexto.emitir("vantagem-de-forca", { jogador: p.id, forca: escolha.forca, forcaRival: rival.forca });
   }
-  if (!bloqueado && p.monstro.passiva === "Mergulho Oportuno" && CURAS.has(rival.efeito)
+  if (!resguardado && !bloqueado && p.monstro.passiva === "Mergulho Oportuno" && CURAS.has(rival.efeito)
     && usarUmaVez(p, "Mergulho Oportuno", contexto)) {
     bonus += 5;
     ativar(p, "Mergulho Oportuno", contexto);
   }
-  if (!bloqueado && skill === 1 && p.monstro.passiva === "Atacar contra Psíquico" && q.monstro.tipos.includes("Psíquico")
+  if (!resguardado && !bloqueado && skill === 1 && p.monstro.passiva === "Atacar contra Psíquico" && q.monstro.tipos.includes("Psíquico")
     && usarUmaVez(p, "Atacar contra Psíquico", contexto)) {
     bonus += 7;
     ativar(p, "Atacar contra Psíquico", contexto);
   }
   const dado = rolar("ataque");
   const condicoesAlvo = [...q.condicoes.keys()];
-  if (condicoesAlvo.includes(RESGUARDO) && fraqueza(p.monstro, q.monstro)) ativar(q, "Resguardo", contexto);
+  if (resguardado) ativar(q, "Resguardo", contexto);
   const calcular = extra => danoSemEfeitos(p.monstro, q.monstro, dado, contexto.pisoDano,
     contexto.bonusOfensiva + bonus + extra, condicoesAlvo);
   let bruto = calcular(0);
-  if (ambosAtacam && rivalAtacouAntes && p.monstro.passiva === "Ritmo de Caça" && calcular(4) > 0
+  if (!resguardado && ambosAtacam && rivalAtacouAntes && p.monstro.passiva === "Ritmo de Caça" && calcular(4) > 0
     && usarUmaVez(p, "Ritmo de Caça", contexto)) {
     bruto = calcular(4);
     ativar(p, "Ritmo de Caça", contexto);
@@ -179,13 +190,13 @@ function ataque(p, q, escolha, rival, ambosAtacam, rivalAtacouAntes, contexto) {
       ativar(p, "Ofuscado", contexto);
     }
     if (consumirCondicao(q, 3, contexto) && contexto.rolar(q, "Fissurado") <= 3) {
-      dano += 4;
+      if (!resguardado) dano += 4;
       ativar(q, "Fissurado", contexto);
     }
     if (consumirCondicao(p, 5, contexto)) {
       const impulso = rolar("Sobrecarga");
       if (impulso === 1) sobrecarga = 2;
-      if (impulso >= 5) dano += 5;
+      if (impulso >= 5 && !resguardado) dano += 5;
       if (impulso === 1 || impulso >= 5) ativar(p, "Sobrecarga", contexto);
     }
     if (q.protecao) {
@@ -195,7 +206,7 @@ function ataque(p, q, escolha, rival, ambosAtacam, rivalAtacouAntes, contexto) {
     }
   }
   if (rival.efeito === 67 && dano > 0) {
-    dano -= 2;
+    dano -= 4;
     ativar(q, "Fôlego Guardado", contexto);
   }
   dano = Math.max(0, dano);
@@ -223,7 +234,7 @@ function efeitoDeBloqueio(p, q, skill, rival, bloqueio, contexto, pendentes) {
     if (skill !== 2) ativar(p, "Preso", contexto);
     return { dano: 0, cura: 0 };
   }
-  if (skill === 28) p.foco += 2;
+  if (skill === 28) p.foco += 3;
   if (skill === 16) {
     pendentes.push([q, 2]);
     return { dano: 2, cura: 0 };
@@ -236,10 +247,10 @@ function efeitoDeBloqueio(p, q, skill, rival, bloqueio, contexto, pendentes) {
   if (skill === 36) pendentes.push([p, 5]);
   if (skill === 48) p.foco += 3;
   if (skill === 8) return { dano: contexto.habilidades.get(rival)?.classe === "monstro" ? 3 : 0, cura: 0 };
-  if (skill === 17) return { dano: 0, cura: fraqueza(q.monstro, p.monstro, [...p.condicoes.keys()]) ? 3 : 0 };
+  if (skill === 17) return { dano: 0, cura: fraqueza(q.monstro, p.monstro, [...p.condicoes.keys()]) ? 6 : 0 };
   if (skill === 51) {
     removerCondicaoNegativaMaisAntiga(p, contexto);
-    return { dano: 0, cura: 2 };
+    return { dano: 0, cura: 3 };
   }
   if (skill === 54) return { dano: consumirCondicao(q, 5, contexto) ? 5 : 0, cura: 0 };
   if (skill === 56) return { dano: 0, cura: bloqueio === "integral" ? 2 : 1 };
@@ -252,22 +263,21 @@ function habilidadeDeCura(p, q, skill, contexto) {
     return p.monstro.energia - p.energia;
   }
   if (skill === 9) return 2;
-  if (skill === 26) return 3;
   if (skill === 64) {
-    if (!removerCondicaoNegativaMaisAntiga(p, contexto)) return 3;
+    if (!removerCondicaoNegativaMaisAntiga(p, contexto)) return 6;
     ativar(p, "Seiva Purificante", contexto);
-    return 2;
+    return 3;
   }
   if (skill === 18) return p.energia < q.energia ? 3 : 2;
   if (skill === 41) return 5;
   if (skill === 59) return 5;
-  if (skill !== 14 && skill !== 39) return 0;
+  if (skill !== 14 && skill !== 26 && skill !== 39) return 0;
   const motivo = contexto.habilidades.get(skill).nome;
   let dado = contexto.rolar(p, motivo);
   if ((p.treinador.sorte || p.monstro.passiva === "Rerrolar cura") && contexto.querRerrolar(p, motivo, dado)) {
     dado = contexto.rolar(p, motivo, true);
   }
-  return skill === 14 ? (dado >= 5 ? 5 : 3) : 1 + Math.ceil(dado / 2);
+  return skill === 14 ? (dado >= 5 ? 5 : 3) : skill === 26 ? dado + 2 : 1 + Math.ceil(dado / 2);
 }
 
 export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) {
@@ -338,14 +348,21 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
     if (skill === 13) {
       pendentes.push([q, 1]);
       if (BLOQUEIOS.has(rival)) {
-        diretos[1 - i] += 2;
+        diretos[1 - i] += 3;
         ativar(p, "Incinerar", contexto);
       }
     }
     const golpe = golpes[i].calculado;
-    if ((skill === 7 || skill === 60) && golpe >= 3 || skill === 63 && golpe >= 2) curas[i] += 2;
+    if (skill === 7 && golpe >= 3) curas[i] += 2;
+    if (skill === 60 && golpe >= 5) {
+      const motivo = contexto.habilidades.get(skill).nome;
+      let dado = contexto.rolar(p, motivo);
+      if ((p.treinador.sorte || p.monstro.passiva === "Rerrolar cura") && contexto.querRerrolar(p, motivo, dado)) dado = contexto.rolar(p, motivo, true);
+      curas[i] += dado;
+    }
+    if (skill === 63 && golpe >= 2) curas[i] += 3;
     if (skill === 19) {
-      p.foco += 3;
+      p.foco += 6;
       if (BLOQUEIOS.has(rival)) pendentes.push([q, 7]);
     }
     if (skill === 65) {
@@ -359,7 +376,7 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
       else pendentes.push([p, 5]);
     }
     if (skill === 69) {
-      if (q.condicoes.has(3)) p.foco += 3;
+      if (q.condicoes.has(3)) p.foco += 8;
       else pendentes.push([q, 3]);
     }
     if (skill === 70) {
@@ -371,7 +388,7 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
     if (skill === 72 && ATAQUES.has(rival) && golpe >= 2) pendentes.push([q, DESGASTADO]);
     if (skill === 73) pendentes.push([p, ATAQUES.has(rival) ? FIRMEZA : IMPETO]);
     if (skill === 74) {
-      curas[i] += 2;
+      curas[i] += 6;
       pendentes.push([p, RESGUARDO]);
     }
     if (skill === 20 && !bloqueou && contexto.habilidades.get(rival)?.classe === "monstro") pendentes.push([q, 6]);
@@ -380,7 +397,7 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
     if (skill === 34 && golpe > 0) pendentes.push([q, 3]);
     if (skill === 53 && golpe >= 3) pendentes.push([q, 3]);
     if (skill === 58 && golpe > 0) pendentes.push([q, 2]);
-    if (skill === 35 && golpe > 0) pendentes.push([q, 4]);
+    if (skill === 35 && !golpes[i].bloqueio && golpe > 0) pendentes.push([q, 4]);
     if (skill === 38 && golpe >= 2) pendentes.push([q, 7]);
     if (skill === 37 && golpe >= 1) pendentes.push([q, 6]);
 
@@ -443,6 +460,7 @@ export function resolverAcoes(jogadores, escolhas, contexto, ataquesAnteriores) 
     recuperados[i] = recuperar(p, curasDeItens[i], contexto, false) + recuperar(p, curas[i], contexto);
     perderEnergia(p, danos[1 - i], contexto, "acao");
     perderEnergia(p, diretos[i], contexto, "dano direto");
+    if (danos[1 - i] > 0 || diretos[i] > 0) rastrearAposDano(p, jogadores[1 - i], contexto, pendentes);
     if (p.energia > 0 && p.energia * 2 <= p.monstro.energia && danos[1 - i] > 0 && ATAQUES.has(efeitos[1 - i])
       && p.monstro.passiva === "Rebrotar" && usarUmaVez(p, "Rebrotar", contexto) && contexto.rolar(p, "Rebrotar") >= 3) {
       ativar(p, "Rebrotar", contexto);

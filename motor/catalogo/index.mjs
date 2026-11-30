@@ -9,8 +9,9 @@ const PASSIVAS = new Set([
   "Cascalho em Órbita", "Mergulho Oportuno", "Jardim de Retorno", "Bolha Errante", "Corrente de Retorno", "Contrapeso",
 ]);
 
-function passiva(texto) {
+export function passiva(texto) {
   if (!texto) return null;
+  if (texto === "Ao atingir metade da sua vida, uma vez por rodada, aplique rastreado em seu rival.") return "Rastreio de Sibilume";
   if (texto.startsWith("No primeiro Atacar")) return texto.includes("permanece") ? "Primeiro Atacar Persistente" : "Primeiro Atacar";
   if (texto.startsWith("Seu Atacar") && texto.includes("Psíquico")) return "Atacar contra Psíquico";
   if (texto.startsWith("A primeira habilidade") && texto.includes("recuperar")) return "Primeira cura";

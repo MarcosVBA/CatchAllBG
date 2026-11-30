@@ -31,8 +31,8 @@ test("a lista de melhorias se adapta à quantidade sem ocultar habilidades", asy
   const ecomare = catalogo.monstros.get(148);
   const uma = renderizarCartaMonstro(null, ecomare, null, catalogo);
   assert.match(uma, /<b>Melhoria<\/b>/);
-  assert.match(uma, /<span>Estalo de Cauda<\/span>/);
-  assert.doesNotMatch(uma, /1 · Estalo de Cauda/);
+  assert.match(uma, /<span>Mergulho Restaurador<\/span>/);
+  assert.doesNotMatch(uma, /1 · Mergulho Restaurador/);
   const nenhuma = renderizarCartaMonstro(null, { ...ecomare, melhorias: [] }, null, catalogo);
   assert.doesNotMatch(nenhuma, /class="monstro-lista"/);
   assert.match(nenhuma, /class="monstro-fraqueza sem-melhorias"/);

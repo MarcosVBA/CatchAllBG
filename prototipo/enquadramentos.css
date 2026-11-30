@@ -4,7 +4,7 @@
 .carta[data-monstro] .arte img { transform: translate(var(--arte-x), var(--arte-y)) scale(var(--arte-zoom)); }
 .carta-monstro[data-monstro="1"], .carta[data-monstro="1"] { --arte-x: 0%; --arte-y: -9.5%; --arte-zoom: 1.19; }
 .carta-monstro[data-monstro="4"], .carta[data-monstro="4"] { --arte-x: 0%; --arte-y: -3.5%; --arte-zoom: 1.07; }
-.carta-monstro[data-monstro="6"], .carta[data-monstro="6"] { --arte-x: 0%; --arte-y: -4%; --arte-zoom: 1.08; }
+.carta-monstro[data-monstro="6"], .carta[data-monstro="6"] { --arte-x: 0%; --arte-y: 7%; --arte-zoom: 1.14; }
 .carta-monstro[data-monstro="101"], .carta[data-monstro="101"] { --arte-x: 0%; --arte-y: -8%; --arte-zoom: 1.16; }
 .carta-monstro[data-monstro="102"], .carta[data-monstro="102"] { --arte-x: 0%; --arte-y: -12%; --arte-zoom: 1.24; }
 .carta-monstro[data-monstro="103"], .carta[data-monstro="103"] { --arte-x: 0%; --arte-y: -4.5%; --arte-zoom: 1.09; }

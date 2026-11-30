@@ -7,17 +7,16 @@ import { fileURLToPath } from "node:url";
 import { carregarCartas } from "./gerar.mjs";
 
 const raiz = dirname(fileURLToPath(import.meta.url));
-const cartas = await carregarCartas();
+
 const existe = async caminho => { try { await access(caminho); return true; } catch (e) { if (e.code === "ENOENT") return false; throw e; } };
 const caminho = (c, sufixo) => join(raiz, c.categoria, `${c.id}${sufixo}.png`);
-const porta = Number(process.argv[2] ?? 4179);
-if (!Number.isInteger(porta) || porta < 0 || porta > 65535) throw new Error("Porta inválida.");
 let ocupado = false;
-const server = createServer(async (req, res) => {
+export async function revisarPedido(req, res, server) {
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
   try {
     const url = new URL(req.url, "http://127.0.0.1");
+    const cartas = await carregarCartas();
     if (req.method === "GET" && url.pathname === "/") {
       res.setHeader("Content-Type", "text/html; charset=utf-8"); return res.end(await readFile(join(raiz, "revisar.html")));
     }
@@ -62,5 +61,11 @@ const server = createServer(async (req, res) => {
     }
     res.writeHead(404); res.end("Não encontrado.");
   } catch (e) { res.writeHead(e.code === "ENOENT" ? 404 : 400, { "Content-Type": "text/plain; charset=utf-8" }); res.end(e.message); }
-});
-server.listen(porta, "127.0.0.1", function () { console.log(`Revisão: http://127.0.0.1:${this.address().port}/`); });
+}
+
+if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
+  const porta = Number(process.argv[2] ?? 4179);
+  if (!Number.isInteger(porta) || porta < 0 || porta > 65535) throw new Error("Porta inválida.");
+  const server = createServer((req, res) => revisarPedido(req, res, server));
+  server.listen(porta, "127.0.0.1", function () { console.log(`Revisão: http://127.0.0.1:${this.address().port}/`); });
+}
